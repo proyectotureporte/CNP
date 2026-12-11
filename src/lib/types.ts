@@ -1222,13 +1222,14 @@ export interface WorkPlanObservation {
 // WHATSAPP LEADS
 // ============================================
 
-export const LEAD_STATUSES = ['nuevo', 'en_conversacion', 'completado', 'descartado', 'convertido'] as const;
+export const LEAD_STATUSES = ['nuevo', 'en_conversacion', 'completado', 'en_cotizacion', 'descartado', 'convertido'] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
   nuevo: 'Nuevo',
   en_conversacion: 'En Conversacion',
   completado: 'Completado',
+  en_cotizacion: 'En cotización',
   descartado: 'Descartado',
   convertido: 'Convertido',
 };
@@ -1237,6 +1238,7 @@ export const LEAD_STATUS_COLORS: Record<LeadStatus, { bg: string; text: string; 
   nuevo: { bg: 'bg-blue-50', text: 'text-blue-700', dot: 'bg-blue-500' },
   en_conversacion: { bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' },
   completado: { bg: 'bg-green-50', text: 'text-green-700', dot: 'bg-green-500' },
+  en_cotizacion: { bg: 'bg-yellow-50', text: 'text-yellow-800', dot: 'bg-yellow-500' },
   descartado: { bg: 'bg-red-50', text: 'text-red-700', dot: 'bg-red-500' },
   convertido: { bg: 'bg-purple-50', text: 'text-purple-700', dot: 'bg-purple-500' },
 };
@@ -1259,10 +1261,26 @@ export interface WhatsappLead extends SanityDocument {
   aiCompleted: boolean;
   aiSummary?: string;
   notes?: string;
-  convertedClient?: { _ref: string; _type: 'reference' };
+  convertedClient?: { _id: string; name: string; email?: string } | null;
   documents?: WhatsappLeadDocument[];
   lastMessageAt?: string;
   unreadCount: number;
+  service?: string | null;
+  assignedAdvisorId?: string | null;
+  assignedAdvisor?: { _id: string; displayName: string } | null;
+  botPaused?: boolean;
+  tags?: string[];
+  discardReason?: string | null;
+  notesCount?: number;
+}
+
+export interface WhatsappLeadNote {
+  _id: string;
+  _createdAt: string;
+  leadId: string;
+  authorId?: string | null;
+  authorName?: string | null;
+  content: string;
 }
 
 export interface WhatsappMessage {

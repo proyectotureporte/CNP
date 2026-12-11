@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { whatsappLead, whatsappMessage } from '@/lib/db';
 import { uploadFile } from '@/lib/sanity/assets';
 import { triggerEvent } from '@/lib/realtime/server';
+import { brandForInstance, type WhatsappBrand } from '@/lib/whatsapp';
+
+/** Línea (número) que recibió el mensaje: `brand` explícita o derivada de la instancia de Evolution. */
+function resolveBrand(body: { brand?: string; instance?: string }): WhatsappBrand | undefined {
+  if (body.brand === 'CNP' || body.brand === 'Peritus') return body.brand;
+  return brandForInstance(body.instance);
+}
 
 // Public endpoint for n8n automation - protected by API key
 export async function POST(request: NextRequest) {
@@ -36,14 +43,17 @@ async function handleMessage(body: {
   content: string;
   direction: 'incoming' | 'outgoing';
   sender: 'client' | 'ai' | 'agent';
+  brand?: string;
+  instance?: string;
 }) {
   const { phone, content, direction, sender } = body;
+  const lineBrand = resolveBrand(body);
 
   if (!phone || !content) {
     return NextResponse.json({ success: false, error: 'phone y content requeridos' }, { status: 400 });
   }
 
-  const leadId = await whatsappLead.findOrCreateLeadByPhone(phone);
+  const leadId = await whatsappLead.findOrCreateLeadByPhone(phone, lineBrand);
 
   await whatsappMessage.createWhatsappMessage({
     leadId,
@@ -61,7 +71,9 @@ async function handleMessage(body: {
 
   triggerEvent('whatsapp:message', {});
 
-  return NextResponse.json({ success: true, leadId }, { status: 201 });
+  // n8n consulta `botPaused` para no responder automáticamente cuando el asesor pausó el bot.
+  const current = await whatsappLead.getWhatsappLeadById(leadId);
+  return NextResponse.json({ success: true, leadId, botPaused: current?.botPaused === true }, { status: 201 });
 }
 
 async function handleComplete(body: {
@@ -71,24 +83,33 @@ async function handleComplete(body: {
   motivo: string;
   observacion: string;
   mensaje: string;
+  servicio?: string;
+  brand?: string;
+  instance?: string;
 }) {
-  const { phone, nombre, ciudad, motivo, observacion, mensaje } = body;
+  const { phone, nombre, ciudad, motivo, observacion, mensaje, servicio } = body;
+  const lineBrand = resolveBrand(body);
 
   if (!phone) {
     return NextResponse.json({ success: false, error: 'phone requerido' }, { status: 400 });
   }
 
-  const leadId = await whatsappLead.findOrCreateLeadByPhone(phone);
+  const leadId = await whatsappLead.findOrCreateLeadByPhone(phone, lineBrand);
 
   const isCNP = observacion?.toLowerCase().includes('s') && observacion?.toLowerCase() !== 'no' && observacion?.toLowerCase() !== 'no aplica';
-  const brand = isCNP ? 'CNP' : 'Peritus';
+  // La línea que recibió el chat manda; el cálculo por observación solo aplica al flujo antiguo sin instancia.
+  const brand = lineBrand ?? (isCNP ? 'CNP' : 'Peritus');
+  const current = await whatsappLead.getWhatsappLeadById(leadId);
+  // No retrocede un lead que ya está en cotización, convertido o descartado.
+  const advance = !current || current.status === 'nuevo' || current.status === 'en_conversacion' || current.status === 'completado';
 
   await whatsappLead.updateWhatsappLead(leadId, {
     name: nombre || '',
     city: ciudad || '',
     motive: motivo || '',
     brand,
-    status: 'completado',
+    service: servicio || motivo || undefined,
+    status: advance ? 'completado' : undefined,
     aiCompleted: true,
     aiSummary: mensaje || '',
     lastMessageAt: new Date().toISOString(),
@@ -105,6 +126,8 @@ async function handleDocument(body: {
   mimeType: string;
   fileBase64?: string;
   fileUrl?: string;
+  brand?: string;
+  instance?: string;
 }) {
   const { phone, fileName, mimeType, fileBase64, fileUrl } = body;
 
@@ -112,7 +135,7 @@ async function handleDocument(body: {
     return NextResponse.json({ success: false, error: 'phone y fileName requeridos' }, { status: 400 });
   }
 
-  const leadId = await whatsappLead.findOrCreateLeadByPhone(phone);
+  const leadId = await whatsappLead.findOrCreateLeadByPhone(phone, resolveBrand(body));
 
   let buffer: Buffer | null = null;
   if (fileBase64) {

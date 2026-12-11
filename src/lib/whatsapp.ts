@@ -1,5 +1,26 @@
-// Envío de WhatsApp saliente por Evolution API (misma instancia que la bandeja
-// de leads). Solo texto; no bloquea nunca la operación que lo invoca.
+// Envío de WhatsApp saliente por Evolution API. Cada marca tiene su propio
+// número (instancia de Evolution): EVOLUTION_INSTANCE_CNP / EVOLUTION_INSTANCE_PERITUS.
+// EVOLUTION_INSTANCE queda como instancia de respaldo (compatibilidad).
+// Solo texto; no bloquea nunca la operación que lo invoca.
+
+export type WhatsappBrand = 'CNP' | 'Peritus';
+
+/** Instancia de Evolution (número de WhatsApp) que corresponde a la marca. */
+export function instanceForBrand(brand?: WhatsappBrand | null): string {
+  const fallback = process.env.EVOLUTION_INSTANCE || 'Peritus';
+  if (brand === 'CNP') return process.env.EVOLUTION_INSTANCE_CNP || (process.env.EVOLUTION_INSTANCE_PERITUS ? 'CNP' : fallback);
+  if (brand === 'Peritus') return process.env.EVOLUTION_INSTANCE_PERITUS || fallback;
+  return fallback;
+}
+
+/** Marca a la que pertenece una instancia de Evolution (para webhooks entrantes). */
+export function brandForInstance(instance?: string | null): WhatsappBrand | undefined {
+  if (!instance) return undefined;
+  const i = instance.trim().toLowerCase();
+  if (i === (process.env.EVOLUTION_INSTANCE_CNP || 'cnp').toLowerCase()) return 'CNP';
+  if (i === (process.env.EVOLUTION_INSTANCE_PERITUS || process.env.EVOLUTION_INSTANCE || 'peritus').toLowerCase()) return 'Peritus';
+  return undefined;
+}
 
 function normalizeColombianPhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, '');
@@ -19,12 +40,12 @@ export function isWhatsappConfigured(): boolean {
  * aceptó el mensaje; false si no hay configuración, el número no es válido o
  * la API falló (el error queda en el log).
  */
-export async function sendWhatsappText(rawPhone: string | null | undefined, text: string): Promise<boolean> {
+export async function sendWhatsappText(rawPhone: string | null | undefined, text: string, brand?: WhatsappBrand | null): Promise<boolean> {
   if (!rawPhone || !isWhatsappConfigured()) return false;
   const number = normalizeColombianPhone(rawPhone);
   if (!number) return false;
   const url = process.env.EVOLUTION_API_URL!.replace(/\/$/, '');
-  const instance = process.env.EVOLUTION_INSTANCE || 'Peritus';
+  const instance = instanceForBrand(brand);
   try {
     const response = await fetch(`${url}/message/sendText/${instance}`, {
       method: 'POST',

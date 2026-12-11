@@ -2,6 +2,7 @@ import { query, queryOne, buildInsert, buildUpdate, newId, pruneUndefined, neste
 import type { WhatsappLead, LeadStatus } from '@/lib/types';
 
 const convertedClientObj = nestedObj('cc', { _id: 'cc.id', name: 'cc.name', email: 'cc.email' });
+const advisorObj = nestedObj('adv', { _id: 'adv.id', displayName: 'adv.display_name' });
 
 const documentsAgg = `
   COALESCE((
@@ -20,48 +21,89 @@ const BASE = `
   l.phone, l.name, l.city, l.motive, l.brand, l.status,
   l.ai_completed AS "aiCompleted", l.ai_summary AS "aiSummary", l.notes,
   l.last_message_at AS "lastMessageAt", l.unread_count AS "unreadCount",
+  l.service, l.assigned_advisor_id AS "assignedAdvisorId", l.bot_paused AS "botPaused",
+  l.tags, l.discard_reason AS "discardReason",
+  (SELECT count(*)::int FROM whatsapp_lead_note n WHERE n.lead_id = l.id) AS "notesCount",
+  ${advisorObj} AS "assignedAdvisor",
   ${convertedClientObj} AS "convertedClient"
 `;
 
-export async function listWhatsappLeads(brand = '', status = '', search = ''): Promise<WhatsappLead[]> {
+const JOINS = `
+  FROM whatsapp_lead l
+  LEFT JOIN crm_client cc ON cc.id = l.converted_client_id
+  LEFT JOIN crm_user adv ON adv.id = l.assigned_advisor_id
+`;
+
+/** Etapas del diseño → estados de la BD. "Calificados" agrupa todo lo activo que aún no se cotiza. */
+export type LeadStage = 'calificados' | 'en_cotizacion' | 'descartados';
+
+const STAGE_STATUSES: Record<LeadStage, LeadStatus[]> = {
+  calificados: ['nuevo', 'en_conversacion', 'completado', 'convertido'],
+  en_cotizacion: ['en_cotizacion'],
+  descartados: ['descartado'],
+};
+
+export function stageStatuses(stage: LeadStage): LeadStatus[] {
+  return STAGE_STATUSES[stage];
+}
+
+export async function listWhatsappLeads(brand = '', status = '', search = '', stage: LeadStage | '' = ''): Promise<WhatsappLead[]> {
+  const statuses = stage ? STAGE_STATUSES[stage] : null;
   return query<WhatsappLead>(
     `SELECT ${BASE}, ${documentsAgg}, ${lastMessageObj}
-     FROM whatsapp_lead l LEFT JOIN crm_client cc ON cc.id = l.converted_client_id
+     ${JOINS}
      WHERE ($1 = '' OR l.brand = $1::brand)
        AND ($2 = '' OR l.status = $2::lead_status)
-       AND ($3 = '' OR l.name ILIKE $3 || '%' OR l.phone ILIKE $3 || '%' OR l.city ILIKE $3 || '%')
+       AND ($4::text[] IS NULL OR l.status::text = ANY($4::text[]))
+       AND ($3 = '' OR l.name ILIKE '%' || $3 || '%' OR l.phone ILIKE '%' || $3 || '%'
+            OR l.city ILIKE '%' || $3 || '%' OR l.service ILIKE '%' || $3 || '%' OR l.motive ILIKE '%' || $3 || '%')
      ORDER BY l.last_message_at DESC NULLS LAST`,
-    [brand, status, search],
+    [brand, status, search, statuses],
   );
 }
 
 export async function getWhatsappLeadById(id: string): Promise<WhatsappLead | null> {
   return queryOne<WhatsappLead>(
     `SELECT ${BASE}, ${documentsAgg}
-     FROM whatsapp_lead l LEFT JOIN crm_client cc ON cc.id = l.converted_client_id
+     ${JOINS}
      WHERE l.id = $1`,
     [id],
   );
 }
 
-/** Lead activo (no descartado) más reciente para un teléfono. */
-export async function getWhatsappLeadByPhone(phone: string): Promise<{ _id: string; status: LeadStatus } | null> {
+/** Lead activo (no descartado) más reciente para un teléfono (y línea, si se conoce). */
+export async function getWhatsappLeadByPhone(phone: string, brand?: 'CNP' | 'Peritus'): Promise<{ _id: string; status: LeadStatus } | null> {
   return queryOne<{ _id: string; status: LeadStatus }>(
     `SELECT id AS "_id", status FROM whatsapp_lead
-     WHERE phone = $1 AND status <> 'descartado' ORDER BY created_at DESC LIMIT 1`,
-    [phone],
+     WHERE phone = $1 AND status <> 'descartado' AND ($2::text IS NULL OR brand::text = $2)
+     ORDER BY created_at DESC LIMIT 1`,
+    [phone, brand ?? null],
   );
 }
 
-export async function countWhatsappLeadsByBrand(): Promise<{ cnp: number; peritus: number; descartados: number }> {
-  const row = await queryOne<{ cnp: number; peritus: number; descartados: number }>(
-    `SELECT
-       count(*) FILTER (WHERE brand = 'CNP' AND status <> 'descartado')::int AS cnp,
-       count(*) FILTER (WHERE brand = 'Peritus' AND status <> 'descartado')::int AS peritus,
+export interface LeadBrandCounts {
+  chats: number;
+  unread: number;
+  calificados: number;
+  en_cotizacion: number;
+  descartados: number;
+}
+
+/** Conteos por marca para las tarjetas CNP / Peritus y las pestañas de etapa. */
+export async function countWhatsappLeadsByBrand(): Promise<{ CNP: LeadBrandCounts; Peritus: LeadBrandCounts }> {
+  const rows = await query<{ brand: 'CNP' | 'Peritus'; chats: number; unread: number; calificados: number; en_cotizacion: number; descartados: number }>(
+    `SELECT brand::text AS brand,
+       count(*)::int AS chats,
+       coalesce(sum(unread_count), 0)::int AS unread,
+       count(*) FILTER (WHERE status IN ('nuevo','en_conversacion','completado','convertido'))::int AS calificados,
+       count(*) FILTER (WHERE status = 'en_cotizacion')::int AS en_cotizacion,
        count(*) FILTER (WHERE status = 'descartado')::int AS descartados
-     FROM whatsapp_lead`,
+     FROM whatsapp_lead GROUP BY brand`,
   );
-  return row ?? { cnp: 0, peritus: 0, descartados: 0 };
+  const empty = (): LeadBrandCounts => ({ chats: 0, unread: 0, calificados: 0, en_cotizacion: 0, descartados: 0 });
+  const out = { CNP: empty(), Peritus: empty() };
+  for (const r of rows) out[r.brand] = { chats: r.chats, unread: r.unread, calificados: r.calificados, en_cotizacion: r.en_cotizacion, descartados: r.descartados };
+  return out;
 }
 
 export interface WhatsappLeadInput {
@@ -77,6 +119,11 @@ export interface WhatsappLeadInput {
   convertedClientId?: string | null;
   lastMessageAt?: string | null;
   unreadCount?: number;
+  service?: string | null;
+  assignedAdvisorId?: string | null;
+  botPaused?: boolean;
+  tags?: string[];
+  discardReason?: string | null;
 }
 
 function toColumns(input: Partial<WhatsappLeadInput>): Record<string, unknown> {
@@ -93,6 +140,11 @@ function toColumns(input: Partial<WhatsappLeadInput>): Record<string, unknown> {
     converted_client_id: input.convertedClientId,
     last_message_at: input.lastMessageAt,
     unread_count: input.unreadCount,
+    service: input.service,
+    assigned_advisor_id: input.assignedAdvisorId,
+    bot_paused: input.botPaused,
+    tags: input.tags,
+    discard_reason: input.discardReason,
   });
 }
 
@@ -112,16 +164,17 @@ export async function createWhatsappLead(input: WhatsappLeadInput): Promise<stri
     converted_client_id: input.convertedClientId ?? null,
     last_message_at: input.lastMessageAt ?? new Date().toISOString(),
     unread_count: input.unreadCount ?? 0,
+    service: input.service ?? null,
   });
   await query(text, values);
   return id;
 }
 
-/** Devuelve el id del lead activo para `phone`, creándolo si no existe. */
-export async function findOrCreateLeadByPhone(phone: string): Promise<string> {
-  const existing = await getWhatsappLeadByPhone(phone);
+/** Devuelve el id del lead activo para `phone` (en esa línea), creándolo si no existe. */
+export async function findOrCreateLeadByPhone(phone: string, brand?: 'CNP' | 'Peritus'): Promise<string> {
+  const existing = await getWhatsappLeadByPhone(phone, brand);
   if (existing) return existing._id;
-  return createWhatsappLead({ phone });
+  return createWhatsappLead({ phone, brand });
 }
 
 export async function updateWhatsappLead(id: string, patch: Partial<WhatsappLeadInput>): Promise<WhatsappLead | null> {
@@ -130,9 +183,12 @@ export async function updateWhatsappLead(id: string, patch: Partial<WhatsappLead
   return getWhatsappLeadById(id);
 }
 
+/** Mensaje entrante: sube el contador y, si el lead era nuevo, pasa a "en conversación" (no pisa En cotización/Completado). */
 export async function touchLeadIncomingMessage(id: string): Promise<void> {
   await query(
-    `UPDATE whatsapp_lead SET last_message_at = now(), unread_count = unread_count + 1, status = 'en_conversacion' WHERE id = $1`,
+    `UPDATE whatsapp_lead SET last_message_at = now(), unread_count = unread_count + 1,
+       status = CASE WHEN status = 'nuevo' THEN 'en_conversacion'::lead_status ELSE status END
+     WHERE id = $1`,
     [id],
   );
 }
