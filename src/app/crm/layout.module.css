@@ -2,8 +2,8 @@
   min-height: 100vh;
 }
 
-.root :is(button, [data-slot='button']),
-:global(body.crm-button-style) :is(button, [data-slot='button']) {
+.root :is(button, [data-slot='button']):not([data-chat-scope] *),
+:global(body.crm-button-style) :is(button, [data-slot='button']):not([data-chat-scope] *) {
   border-radius: 9999px !important;
   font-weight: 600;
   transition-property: color, background-color, border-color, box-shadow, transform, opacity;
@@ -11,19 +11,19 @@
   transition-timing-function: ease-out;
 }
 
-.root :is(button, [data-slot='button']):active:not(:disabled),
-:global(body.crm-button-style) :is(button, [data-slot='button']):active:not(:disabled) {
+.root :is(button, [data-slot='button']):not([data-chat-scope] *):active:not(:disabled),
+:global(body.crm-button-style) :is(button, [data-slot='button']):not([data-chat-scope] *):active:not(:disabled) {
   transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .root :is(button, [data-slot='button']),
-  :global(body.crm-button-style) :is(button, [data-slot='button']) {
+  .root :is(button, [data-slot='button']):not([data-chat-scope] *),
+  :global(body.crm-button-style) :is(button, [data-slot='button']):not([data-chat-scope] *) {
     transition: none;
   }
 
-  .root :is(button, [data-slot='button']):active:not(:disabled),
-  :global(body.crm-button-style) :is(button, [data-slot='button']):active:not(:disabled) {
+  .root :is(button, [data-slot='button']):not([data-chat-scope] *):active:not(:disabled),
+  :global(body.crm-button-style) :is(button, [data-slot='button']):not([data-chat-scope] *):active:not(:disabled) {
     transform: none;
   }
 }

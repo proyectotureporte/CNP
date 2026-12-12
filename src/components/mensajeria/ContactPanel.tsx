@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { WhatsappLeadNote } from '@/lib/types';
 import {
@@ -31,9 +32,9 @@ interface Props {
   className?: string;
 }
 
-const LABEL = { width: 118, flexShrink: 0, color: 'var(--color-text-tertiary-3)', fontSize: 12, fontWeight: 500, lineHeight: 1.4 } as const;
+const LABEL = { width: 118, flexShrink: 0, color: 'var(--color-text-tertiary-3)', fontSize: 12, fontWeight: 500, lineHeight: '17px' } as const;
 const ROW = { minHeight: 28, alignSelf: 'stretch', display: 'flex', alignItems: 'center', gap: 8 } as const;
-const TITLE = { color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 700, lineHeight: 1.4 } as const;
+const TITLE = { color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 700, lineHeight: '18px' } as const;
 
 export function ContactPanel(p: Props) {
   const { lead, notes } = p;
@@ -41,6 +42,7 @@ export function ContactPanel(p: Props) {
   const name = leadDisplayName(lead);
   const service = leadService(lead);
   const stage = stageOf(lead.status);
+  const router = useRouter();
   const [advisorQuery, setAdvisorQuery] = useState('');
   const [adding, setAdding] = useState(false);
   const [tagInput, setTagInput] = useState(false);
@@ -89,8 +91,8 @@ export function ContactPanel(p: Props) {
             <span style={{ color: theme.ink, fontSize: 16, fontWeight: 700, lineHeight: '20px' }}>{initials(name)}</span>
           </div>
           <div style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span className={s.clamp1} style={{ color: 'var(--color-text-primary-3)', fontSize: 15, fontWeight: 700, lineHeight: 1.4 }}>{name}</span>
-            <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: 1.4 }}>{formatPhone(lead.phone)}</span>
+            <span className={s.clamp1} style={{ color: 'var(--color-text-primary-3)', fontSize: 15, fontWeight: 700, lineHeight: '21px' }}>{name}</span>
+            <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: '17px' }}>{formatPhone(lead.phone)}</span>
           </div>
           <Dropdown
             align="right"
@@ -140,17 +142,17 @@ export function ContactPanel(p: Props) {
                 style={{ display: 'flex', alignItems: 'center', gap: 4, borderRadius: 8, padding: '2px 6px 2px 2px' }}
               >
                 <PlusIcon size={14} color="var(--color-brand-turquesa-oscuro)" />
-                <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>Agregar nombre</span>
+                <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>Agregar nombre</span>
               </button>
             )}
           </div>
           <div style={ROW}>
             <span style={LABEL}>Teléfono</span>
-            <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>{formatPhone(lead.phone)}</span>
+            <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>{formatPhone(lead.phone)}</span>
           </div>
           <div style={ROW}>
             <span style={LABEL}>Marca</span>
-            <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>{lead.brand}</span>
+            <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>{lead.brand}</span>
           </div>
           <div style={ROW}>
             <span style={LABEL}>Servicio</span>
@@ -162,7 +164,7 @@ export function ContactPanel(p: Props) {
               minWidth={190}
               trigger={(open, toggle) => (
                 <button onClick={toggle} className={`${s.press} ${s.hoverBrand}`} style={{ background: stageLook.bg, borderRadius: 8, overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px 4px 10px' }}>
-                  <span style={{ color: stageLook.fg, fontSize: 12, fontWeight: 600, lineHeight: 1.4, whiteSpace: 'nowrap' }}>{statusChipLabel(lead.status === 'convertido' ? 'completado' : lead.status)}</span>
+                  <span style={{ color: stageLook.fg, fontSize: 12, fontWeight: 600, lineHeight: '17px', whiteSpace: 'nowrap' }}>{statusChipLabel(lead.status === 'convertido' ? 'completado' : lead.status)}</span>
                   <span className={`${s.chevron} ${open ? s.chevronOpen : ''}`} style={{ display: 'flex' }}><ChevronDownIcon color={stageLook.fg} /></span>
                 </button>
               )}
@@ -185,14 +187,14 @@ export function ContactPanel(p: Props) {
                   {lead.assignedAdvisor ? (
                     <>
                       <div style={{ width: 20, height: 20, background: 'var(--color-brand-verde-profundo)', borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                        <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 8, fontWeight: 700, lineHeight: 1.4 }}>{initials(lead.assignedAdvisor.displayName)}</span>
+                        <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 8, fontWeight: 700, lineHeight: '11px' }}>{initials(lead.assignedAdvisor.displayName)}</span>
                       </div>
-                      <span style={{ color: 'var(--color-text-primary-3)', fontSize: 12, fontWeight: 600, lineHeight: 1.4, whiteSpace: 'nowrap' }}>{lead.assignedAdvisor.displayName}</span>
+                      <span style={{ color: 'var(--color-text-primary-3)', fontSize: 12, fontWeight: 600, lineHeight: '17px', whiteSpace: 'nowrap' }}>{lead.assignedAdvisor.displayName}</span>
                     </>
                   ) : (
                     <>
                       <div style={{ width: 20, height: 20, border: '1px dashed var(--color-text-tertiary-3)', borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><UserIcon color="var(--color-text-tertiary-3)" /></div>
-                      <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 600, lineHeight: 1.4 }}>Sin asignar</span>
+                      <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 600, lineHeight: '17px' }}>Sin asignar</span>
                     </>
                   )}
                   <span className={`${s.chevron} ${open ? s.chevronOpen : ''}`} style={{ display: 'flex' }}><ChevronDownIcon color="var(--color-text-primary-3)" /></span>
@@ -210,7 +212,7 @@ export function ContactPanel(p: Props) {
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
             {tags.map((t) => (
               <div key={t} style={{ background: 'var(--color-bg-muted-2)', borderRadius: 999, overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 4, padding: '3px 6px 3px 10px' }}>
-                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 600, lineHeight: 1.4 }}>{t}</span>
+                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 600, lineHeight: '17px' }}>{t}</span>
                 <button onClick={() => p.onTags(tags.filter((x) => x !== t))} aria-label={`Quitar ${t}`} className={s.press} style={{ display: 'flex' }}>
                   <XIcon color="var(--color-text-secondary-3)" />
                 </button>
@@ -230,7 +232,7 @@ export function ContactPanel(p: Props) {
             ) : (
               <button onClick={() => setTagInput(true)} className={`${s.press} ${s.hoverSurface}`} style={{ border: '1px dashed var(--color-border-strong-2)', borderRadius: 999, overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px 3px 8px' }}>
                 <PlusIcon color="var(--color-text-secondary-3)" />
-                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 600, lineHeight: 1.4 }}>Agregar</span>
+                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 600, lineHeight: '17px' }}>Agregar</span>
               </button>
             )}
           </div>
@@ -240,17 +242,17 @@ export function ContactPanel(p: Props) {
         <div style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={TITLE}>Notas internas</span>
-            <div style={{ background: 'var(--color-bg-muted-2)', borderRadius: 999, padding: '2px 8px' }}>
-              <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 11, fontWeight: 600, lineHeight: 1.4 }}>{notes.length}</span>
+            <div style={{ display: 'flex', background: 'var(--color-bg-muted-2)', borderRadius: 999, padding: '2px 8px' }}>
+              <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 11, fontWeight: 600, lineHeight: '15px' }}>{notes.length}</span>
             </div>
           </div>
           {notes.map((n) => (
             <div key={n._id} style={{ background: 'var(--color-state-warning-bg)', borderRadius: 10, display: 'flex', flexDirection: 'column', gap: 4, padding: '10px 12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <LockIcon size={12} color="var(--color-state-warning-text)" />
-                <span style={{ color: 'var(--color-state-warning-text)', fontSize: 11, fontWeight: 600, lineHeight: 1.4 }}>{shortName(n.authorName)} · {noteStamp(n._createdAt)}</span>
+                <span style={{ color: 'var(--color-state-warning-text)', fontSize: 11, fontWeight: 600, lineHeight: '15px' }}>{shortName(n.authorName)} · {noteStamp(n._createdAt)}</span>
               </div>
-              <span style={{ color: 'var(--color-text-primary-3)', fontSize: 12, fontWeight: 400, lineHeight: 1.4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{n.content}</span>
+              <span style={{ color: 'var(--color-text-primary-3)', fontSize: 12, fontWeight: 400, lineHeight: '17px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{n.content}</span>
             </div>
           ))}
           {adding && (
@@ -272,7 +274,7 @@ export function ContactPanel(p: Props) {
           {!adding && (
             <button onClick={() => setAdding(true)} className={`${s.press} ${s.hoverTint}`} style={{ height: 36, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, paddingInline: 14, alignSelf: 'flex-start' }}>
               <PlusNoteIcon color="var(--color-brand-turquesa-oscuro)" />
-              <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>Agregar nota interna</span>
+              <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>Agregar nota interna</span>
             </button>
           )}
         </div>
@@ -282,8 +284,8 @@ export function ContactPanel(p: Props) {
           <div style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={TITLE}>Documentos</span>
-              <div style={{ background: 'var(--color-bg-muted-2)', borderRadius: 999, padding: '2px 8px' }}>
-                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 11, fontWeight: 600, lineHeight: 1.4 }}>{lead.documents.length}</span>
+              <div style={{ display: 'flex', background: 'var(--color-bg-muted-2)', borderRadius: 999, padding: '2px 8px' }}>
+                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 11, fontWeight: 600, lineHeight: '15px' }}>{lead.documents.length}</span>
               </div>
             </div>
             {lead.documents.map((d, i) => (
@@ -305,24 +307,16 @@ export function ContactPanel(p: Props) {
             </>
           )}
           {stage === 'en_cotizacion' && (
-            <Action icon={<SendIcon color="var(--color-text-primary-3)" />} label="Reenviar cotización" onClick={p.onQuote} />
+            <>
+              <Action icon={<SendIcon color="var(--color-text-primary-3)" />} label="Reenviar cotización" onClick={p.onQuote} />
+              <Action icon={<TransferIcon color="var(--color-text-primary-3)" />} label="Marcar como cliente" onClick={() => (converted ? router.push(`/crm/clients/${converted}`) : p.onCreateCrm())} />
+            </>
           )}
           {stage === 'descartados' && (
             <>
               <Action icon={<SendIcon color="var(--color-text-primary-3)" />} label="Enviar plantilla" onClick={p.onTemplate} />
               <Action icon={<TransferIcon color="var(--color-text-primary-3)" />} label={`Transferir a ${other}`} onClick={p.onTransfer} />
             </>
-          )}
-          {converted ? (
-            <Link href={`/crm/clients/${converted}`} className={`${s.press} ${s.hoverTint}`} style={crmStyle}>
-              <UserIcon size={16} color="var(--color-brand-turquesa-oscuro)" />
-              <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>Ver cliente en el CRM</span>
-            </Link>
-          ) : (
-            <button onClick={p.onCreateCrm} className={`${s.press} ${s.hoverTint}`} style={crmStyle}>
-              <UserIcon size={16} color="var(--color-brand-turquesa-oscuro)" />
-              <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>Crear en CRM</span>
-            </button>
           )}
           {stage !== 'descartados' && (
             <Action icon={<CircleCheckIcon color="var(--color-text-error)" />} label="Descartar lead" danger onClick={p.onDiscard} />
@@ -332,11 +326,6 @@ export function ContactPanel(p: Props) {
     </div>
   );
 }
-
-const crmStyle = {
-  height: 40, background: 'var(--color-brand-turquesa-claro)', border: '1px solid var(--color-brand-turquesa)', borderRadius: 10, overflow: 'hidden',
-  alignSelf: 'stretch', display: 'flex', alignItems: 'center', gap: 10, paddingInline: 12, flexShrink: 0,
-} as const;
 
 function Action({ icon, label, onClick, danger }: { icon: React.ReactNode; label: string; onClick: () => void; danger?: boolean }) {
   return (
@@ -349,7 +338,7 @@ function Action({ icon, label, onClick, danger }: { icon: React.ReactNode; label
       }}
     >
       {icon}
-      <span style={{ color: danger ? 'var(--color-text-error)' : 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>{label}</span>
+      <span style={{ color: danger ? 'var(--color-text-error)' : 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>{label}</span>
     </button>
   );
 }

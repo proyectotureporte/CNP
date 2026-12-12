@@ -49,7 +49,7 @@ export function ConversationPanel(p: Props) {
           <MessageIcon size={52} color="var(--color-text-tertiary-3)" />
         </div>
         <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 22, fontWeight: 600, lineHeight: 1.3 }}>Mensajes WhatsApp</span>
-        <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 16, fontWeight: 400, lineHeight: 1.4 }}>Selecciona una conversación para comenzar</span>
+        <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 16, fontWeight: 400, lineHeight: '22px' }}>Selecciona una conversación para comenzar</span>
       </div>
     );
   }
@@ -135,11 +135,11 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
         </div>
         <div style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            <span className={s.clamp1} style={{ color: 'var(--color-text-primary-3)', fontSize: 15, fontWeight: 700, lineHeight: 1.4 }}>{name}</span>
+            <span className={s.clamp1} style={{ color: 'var(--color-text-primary-3)', fontSize: 15, fontWeight: 700, lineHeight: '21px' }}>{name}</span>
             <StatusChip status={lead.status} brand={lead.brand} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 12, fontWeight: 400, lineHeight: 1.4 }}>Marca:</span>
+            <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 12, fontWeight: 400, lineHeight: '17px' }}>Marca:</span>
             <LineChip brand={lead.brand} label={`${lead.brand}${service ? ` · ${service}` : ''}`} />
           </div>
         </div>
@@ -155,16 +155,16 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
               className={`${s.press} ${s.hoverSurface}`}
               style={{ height: 36, background: 'var(--color-bg-surface-3)', border: '1px solid var(--color-border-strong-2)', borderRadius: 10, overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 8, paddingInline: 10 }}
             >
-              <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 500, lineHeight: 1.4 }}>Asesor</span>
+              <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 500, lineHeight: '15px' }}>Asesor</span>
               {advisor ? (
                 <>
                   <div style={{ width: 22, height: 22, background: 'var(--color-brand-verde-profundo)', borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                    <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 8, fontWeight: 700, lineHeight: 1.4 }}>{initials(advisor.displayName)}</span>
+                    <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 8, fontWeight: 700, lineHeight: '11px' }}>{initials(advisor.displayName)}</span>
                   </div>
-                  <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: 1.4, whiteSpace: 'nowrap' }}>{advisor.displayName}</span>
+                  <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: '18px', whiteSpace: 'nowrap' }}>{advisor.displayName}</span>
                 </>
               ) : (
-                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 13, fontWeight: 600, lineHeight: 1.4, whiteSpace: 'nowrap' }}>Sin asignar</span>
+                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 13, fontWeight: 600, lineHeight: '18px', whiteSpace: 'nowrap' }}>Sin asignar</span>
               )}
               <span className={`${s.chevron} ${open ? s.chevronOpen : ''}`} style={{ display: 'flex' }}><ChevronDownIcon size={16} color="var(--color-text-primary-3)" /></span>
             </button>
@@ -190,10 +190,10 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
       {/* Control del bot / lead descartado */}
       <div style={{ background: bannerBg, borderBottom: '1px solid var(--color-border-default-3)', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px 8px 20px', flexShrink: 0 }}>
         <BotIcon color={bannerStrong} />
-        <span style={{ color: bannerStrong, fontSize: 13, fontWeight: 700, lineHeight: 1.4, whiteSpace: 'nowrap' }}>
+        <span style={{ color: bannerStrong, fontSize: 13, fontWeight: 700, lineHeight: '18px', whiteSpace: 'nowrap' }}>
           {discarded ? 'Lead descartado' : lead.botPaused ? 'Bot en pausa' : 'Bot activo'}
         </span>
-        <span className={s.clamp1} style={{ flexGrow: 1, minWidth: 0, color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: 1.4 }}>
+        <span className={s.clamp1} style={{ flexGrow: 1, minWidth: 0, color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: '17px' }}>
           {discarded
             ? `Motivo: ${(lead.discardReason || 'Descartado por el asesor').replace(/^motivo:\s*/i, '').replace(/\.$/, '')}.`
             : lead.botPaused ? 'Un asesor atiende esta conversación; el bot no responde.' : 'Responde automáticamente los mensajes nuevos.'}
@@ -204,7 +204,7 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
           style={{ height: 36, background: 'var(--color-bg-surface-3)', border: '1px solid var(--color-border-strong-2)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, paddingInline: 14, flexShrink: 0 }}
         >
           {!discarded && (lead.botPaused ? <BotIcon color="var(--color-text-primary-3)" /> : <PauseIcon color="var(--color-text-primary-3)" />)}
-          <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: 1.4, whiteSpace: 'nowrap' }}>
+          <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: '18px', whiteSpace: 'nowrap' }}>
             {discarded ? 'Reactivar lead' : lead.botPaused ? 'Reanudar bot' : 'Pausar bot'}
           </span>
         </button>
@@ -223,8 +223,8 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
             if (it.kind === 'day') {
               return (
                 <div key={it.key} style={{ display: 'flex', justifyContent: 'center' }}>
-                  <div style={{ background: 'var(--color-bg-surface-3)', border: '1px solid var(--color-border-default-3)', borderRadius: 999, padding: '2px 8px' }}>
-                    <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 600, lineHeight: 1.4 }}>{it.label}</span>
+                  <div style={{ display: 'flex', background: 'var(--color-bg-surface-3)', border: '1px solid var(--color-border-default-3)', borderRadius: 999, padding: '2px 8px' }}>
+                    <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 600, lineHeight: '15px' }}>{it.label}</span>
                   </div>
                 </div>
               );
@@ -234,7 +234,7 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
                 <div key={it.key} style={{ display: 'flex', justifyContent: 'center' }}>
                   <div style={{ background: 'var(--color-bg-muted-2)', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px' }}>
                     <MessageIcon color="var(--color-text-secondary-3)" />
-                    <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 500, lineHeight: 1.4 }}>{it.label}</span>
+                    <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 500, lineHeight: '17px' }}>{it.label}</span>
                   </div>
                 </div>
               );
@@ -244,7 +244,7 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
                 <div key={it.key} style={{ display: 'flex', justifyContent: 'center' }}>
                   <div style={{ background: 'var(--color-bg-muted-2)', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px' }}>
                     <UserIcon size={13} color="var(--color-text-secondary-3)" />
-                    <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 500, lineHeight: 1.4 }}>{it.text} · {it.time}</span>
+                    <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 500, lineHeight: '17px' }}>{it.text} · {it.time}</span>
                   </div>
                 </div>
               );
@@ -255,16 +255,16 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
             <div style={{ alignSelf: 'center', maxWidth: 478, background: 'var(--color-bg-error)', border: '1px solid #F3C7CB', borderRadius: 10, display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 14px' }}>
               <AlertIcon color="var(--color-text-error)" />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span style={{ color: 'var(--color-text-error)', fontSize: 13, fontWeight: 700, lineHeight: 1.4 }}>
+                <span style={{ color: 'var(--color-text-error)', fontSize: 13, fontWeight: 700, lineHeight: '18px' }}>
                   {lineState === 'connecting' ? `La línea ${lead.brand} se está reconectando` : `La línea ${lead.brand} se desconectó`}{lineSince ? ` · ${clockTime(lineSince)}` : ''}
                 </span>
-                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: 1.4 }}>
+                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: '17px' }}>
                   Mientras esté desconectada no entran mensajes ni queda registro de quién escribió.
                 </span>
               </div>
             </div>
           )}
-          <div ref={endRef} />
+          <div ref={endRef} style={{ marginTop: -12 }} />
         </div>
       </div>
 
@@ -278,11 +278,11 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
           <div style={{ flexGrow: 1 }} />
           {mode === 'reply' ? (
             <>
-              <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 500, lineHeight: 1.4 }}>Enviando desde</span>
+              <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 500, lineHeight: '15px' }}>Enviando desde</span>
               <LineChip brand={lead.brand} label={lead.brand} />
             </>
           ) : (
-            <span style={{ color: 'var(--color-state-warning-text)', fontSize: 11, fontWeight: 600, lineHeight: 1.4 }}>Solo visible para tu equipo · no se envía al cliente</span>
+            <span style={{ color: 'var(--color-state-warning-text)', fontSize: 11, fontWeight: 600, lineHeight: '15px' }}>Solo visible para tu equipo · no se envía al cliente</span>
           )}
         </div>
 
@@ -325,7 +325,7 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
               onChange={(e) => onDraft(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }}
               placeholder={mode === 'note' ? 'Escribe una nota interna…' : 'Escribe un mensaje…'}
-              style={{ border: 0, outline: 0, resize: 'none', background: 'transparent', width: '100%', fontSize: 13, fontWeight: 400, lineHeight: 1.4, overflow: 'auto', display: 'block' }}
+              style={{ border: 0, outline: 0, resize: 'none', background: 'transparent', width: '100%', fontSize: 13, fontWeight: 400, lineHeight: '18px', overflow: 'auto', display: 'block' }}
             />
           </div>
           <button
@@ -335,7 +335,7 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
             style={{ height: 36, background: 'var(--color-brand-turquesa)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, paddingInline: 14, flexShrink: 0 }}
           >
             {sending ? <div className={s.spinner} /> : mode === 'reply' ? <SendIcon color="var(--color-text-on-brand-3)" /> : <LockIcon size={16} color="var(--color-text-on-brand-3)" />}
-            <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>{mode === 'reply' ? 'Enviar' : 'Guardar nota'}</span>
+            <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>{mode === 'reply' ? 'Enviar' : 'Guardar nota'}</span>
           </button>
         </div>
       </div>
@@ -368,7 +368,7 @@ export function LineChip({ brand, label }: { brand: 'CNP' | 'Peritus'; label: st
   return (
     <div style={{ background: t.soft, borderRadius: 999, display: 'flex', alignItems: 'center', gap: 5, padding: '3px 8px' }}>
       <div style={{ width: 6, height: 6, background: t.accent, borderRadius: '50%' }} />
-      <span style={{ color: t.ink, fontSize: 11, fontWeight: 600, lineHeight: 1.4, whiteSpace: 'nowrap' }}>{label}</span>
+      <span style={{ color: t.ink, fontSize: 11, fontWeight: 600, lineHeight: '15px', whiteSpace: 'nowrap' }}>{label}</span>
     </div>
   );
 }
@@ -383,7 +383,7 @@ function StatusChip({ status, brand }: { status: InboxLead['status']; brand: 'CN
   return (
     <div style={{ background: look.bg, borderRadius: 999, overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 5, padding: '2px 8px', flexShrink: 0 }}>
       <div style={{ width: 6, height: 6, background: look.dot, borderRadius: '50%' }} />
-      <span style={{ color: look.fg, fontSize: 11, fontWeight: 600, lineHeight: 1.4, whiteSpace: 'nowrap' }}>{statusChipLabel(status)}</span>
+      <span style={{ color: look.fg, fontSize: 11, fontWeight: 600, lineHeight: '15px', whiteSpace: 'nowrap' }}>{statusChipLabel(status)}</span>
     </div>
   );
 }
@@ -399,7 +399,7 @@ function ModeButton({ active, onClick, icon, label }: { active: boolean; onClick
       }}
     >
       {icon}
-      <span style={{ color: active ? 'var(--color-text-primary-3)' : 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 600, lineHeight: 1.4 }}>{label}</span>
+      <span style={{ color: active ? 'var(--color-text-primary-3)' : 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 600, lineHeight: '17px' }}>{label}</span>
     </button>
   );
 }
@@ -408,7 +408,7 @@ function Bubble({ msg, hugFirst, expanded, onToggle }: { msg: WhatsappMessage; h
   const time = clockTime(msg.timestamp || msg._createdAt);
   const isOut = msg.direction === 'outgoing';
   const isAuto = isOut && msg.sender === 'ai';
-  const textStyle = { color: 'var(--color-text-primary-3)', fontSize: 14, fontWeight: 400, lineHeight: 1.4, whiteSpace: 'pre-wrap' as const, overflowWrap: 'anywhere' as const };
+  const textStyle = { color: 'var(--color-text-primary-3)', fontSize: 14, fontWeight: 400, lineHeight: '20px', whiteSpace: 'pre-wrap' as const, overflowWrap: 'anywhere' as const };
   const media = msg.fileName || msg.mediaUrl
     ? (
       <a
@@ -425,25 +425,25 @@ function Bubble({ msg, hugFirst, expanded, onToggle }: { msg: WhatsappMessage; h
   const hideText = media && /^(Documento enviado|Archivo enviado):/i.test(msg.content || '');
 
   if (isAuto) {
-    const long = (msg.content || '').length > 96 || (msg.content || '').includes('\n');
+    const long = (msg.content || '').length > 40 || (msg.content || '').includes('\n');
     return (
       <div className={s.bubbleIn} style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <div style={{ background: 'var(--color-bg-surface-3)', border: '1px dashed var(--color-border-strong-2)', borderRadius: '14px 4px 14px 14px', display: 'flex', flexDirection: 'column', gap: 4, padding: '10px 14px 8px 14px', maxWidth: 'min(100%, 372px)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <BotIcon size={14} color="var(--color-brand-turquesa-oscuro)" />
-            <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 11, fontWeight: 700, lineHeight: 1.4 }}>Respuesta automática</span>
+            <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 11, fontWeight: 700, lineHeight: '15px' }}>Respuesta automática</span>
           </div>
           <span className={expanded ? undefined : s.clamp2} style={{ ...textStyle, color: 'var(--color-text-secondary-3)', width: 340, maxWidth: '100%' }}>{msg.content}</span>
           {media}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, alignSelf: 'stretch' }}>
             {long && (
               <button onClick={onToggle} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 12, fontWeight: 600, lineHeight: 1.4 }}>{expanded ? 'Contraer' : 'Ver mensaje completo'}</span>
+                <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 12, fontWeight: 600, lineHeight: '17px' }}>{expanded ? 'Contraer' : 'Ver mensaje completo'}</span>
                 <span style={{ display: 'flex' }}>{expanded ? <ChevronUpIcon color="var(--color-brand-turquesa-oscuro)" /> : <ChevronDownIcon color="var(--color-brand-turquesa-oscuro)" />}</span>
               </button>
             )}
             <div style={{ flexGrow: 1 }} />
-            <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 400, lineHeight: 1.4 }}>{time}</span>
+            <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 400, lineHeight: '15px' }}>{time}</span>
           </div>
         </div>
       </div>
@@ -457,8 +457,8 @@ function Bubble({ msg, hugFirst, expanded, onToggle }: { msg: WhatsappMessage; h
           {!hideText && <span style={{ ...textStyle, width: 340, maxWidth: '100%' }}>{msg.content}</span>}
           {media}
           <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 6 }}>
-            <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 11, fontWeight: 500, lineHeight: 1.4 }}>{shortName(msg.agentName)} ·</span>
-            <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 400, lineHeight: 1.4 }}>{time}</span>
+            <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 11, fontWeight: 500, lineHeight: '15px' }}>{shortName(msg.agentName)} ·</span>
+            <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 400, lineHeight: '15px' }}>{time}</span>
             <ReadIcon color="var(--color-brand-turquesa)" />
           </div>
         </div>
@@ -472,7 +472,7 @@ function Bubble({ msg, hugFirst, expanded, onToggle }: { msg: WhatsappMessage; h
         {!hideText && <span style={{ ...textStyle, ...(hugFirst ? {} : { width: 340, maxWidth: '100%' }) }}>{msg.content}</span>}
         {media}
         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 6 }}>
-          <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 400, lineHeight: 1.4 }}>{time}</span>
+          <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 400, lineHeight: '15px' }}>{time}</span>
         </div>
       </div>
     </div>

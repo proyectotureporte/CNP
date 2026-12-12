@@ -60,7 +60,8 @@ export function initials(name: string | null | undefined, fallback = '?'): strin
   const parts = (name || '').trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return fallback;
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
+  // Nombre + primer apellido: con cuatro o más palabras (dos nombres) el apellido es la tercera.
+  return (parts[0][0] + (parts.length >= 4 ? parts[2][0] : parts[1][0])).toUpperCase();
 }
 
 /** "Yuly Restrepo" → "Yuly R." */

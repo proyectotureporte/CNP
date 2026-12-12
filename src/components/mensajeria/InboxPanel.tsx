@@ -65,7 +65,7 @@ export function InboxPanel({ brand, onBrand, stage, onStage, counts, search, onS
                   <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: '16px', whiteSpace: 'nowrap' }}>{c.chats} {c.chats === 1 ? 'chat' : 'chats'}</span>
                 </div>
                 {c.unread > 0 && (
-                  <div style={{ background: active ? theme.accent : theme.badgeIdle, borderRadius: 999, padding: '1px 6px', flexShrink: 0 }}>
+                  <div style={{ display: 'flex', background: active ? theme.accent : theme.badgeIdle, borderRadius: 999, padding: '1px 6px', flexShrink: 0 }}>
                     <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 12, fontWeight: 700, lineHeight: '16px' }}>{c.unread}</span>
                   </div>
                 )}
@@ -87,7 +87,7 @@ export function InboxPanel({ brand, onBrand, stage, onStage, counts, search, onS
               value={search}
               onChange={(e) => onSearch(e.target.value)}
               placeholder="Buscar por nombre, teléfono o servicio"
-              style={{ border: 0, outline: 0, background: 'transparent', flexGrow: 1, minWidth: 0, fontSize: 13, fontWeight: 400, lineHeight: 1.4 }}
+              style={{ border: 0, outline: 0, background: 'transparent', flexGrow: 1, minWidth: 0, fontSize: 13, fontWeight: 400, lineHeight: '18px' }}
             />
           </label>
         </div>
@@ -105,9 +105,9 @@ export function InboxPanel({ brand, onBrand, stage, onStage, counts, search, onS
                   ...(active ? { background: 'var(--color-bg-surface-3)', boxShadow: '0px 1px 2.58px 0px rgba(23, 61, 61, 0.1)' } : {}),
                 }}
               >
-                <span style={{ color: active ? 'var(--color-text-primary-3)' : 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 600, lineHeight: 1.4, whiteSpace: 'nowrap' }}>{STAGE_LABEL[st]}</span>
-                <div style={{ background: active ? 'var(--color-brand-turquesa-claro)' : 'var(--color-bg-muted-2)', borderRadius: 999, padding: '1px 6px' }}>
-                  <span style={{ color: active ? 'var(--color-brand-turquesa-oscuro)' : 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 700, lineHeight: 1.4 }}>{counts[brand][st]}</span>
+                <span style={{ color: active ? 'var(--color-text-primary-3)' : 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 600, lineHeight: '17px', whiteSpace: 'nowrap' }}>{STAGE_LABEL[st]}</span>
+                <div style={{ display: 'flex', background: active ? 'var(--color-brand-turquesa-claro)' : 'var(--color-bg-muted-2)', borderRadius: 999, padding: '1px 6px' }}>
+                  <span style={{ color: active ? 'var(--color-brand-turquesa-oscuro)' : 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 700, lineHeight: '15px' }}>{counts[brand][st]}</span>
                 </div>
               </button>
             );
@@ -117,7 +117,7 @@ export function InboxPanel({ brand, onBrand, stage, onStage, counts, search, onS
 
       {/* Resumen */}
       <div style={{ background: 'var(--color-bg-subtle-3)', borderTop: '1px solid var(--color-border-default-3)', borderBottom: '1px solid var(--color-border-default-3)', alignSelf: 'stretch', padding: '8px 16px', flexShrink: 0, display: 'flex' }}>
-        <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 600, lineHeight: 1.4 }}>
+        <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 600, lineHeight: '15px' }}>
           {total} {total === 1 ? one : many} · más recientes primero
         </span>
       </div>
@@ -156,45 +156,45 @@ export function InboxPanel({ brand, onBrand, stage, onStage, counts, search, onS
               onClick={() => onSelect(lead)}
               className={`${s.row} ${selected ? s.rowActive : ''}`}
               style={{
-                alignSelf: 'stretch', display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 16px', flexShrink: 0,
+                alignSelf: 'stretch', display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 16px', flexShrink: 0, borderRadius: 0,
                 ...(selected
-                  ? { background: 'var(--color-brand-turquesa-claro)', borderLeft: '3px solid var(--color-brand-turquesa)', paddingLeft: 13 }
+                  ? { background: 'var(--color-brand-turquesa-claro)', borderLeft: '3px solid var(--color-brand-turquesa)' }
                   : { borderBottom: '1px solid var(--color-border-default-3)' }),
               }}
             >
               <div style={{ width: 40, height: 40, background: theme.soft, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
-                <span style={{ color: theme.ink, fontSize: 13, fontWeight: 700, lineHeight: 1.4 }}>{initials(leadDisplayName(lead))}</span>
+                <span style={{ color: theme.ink, fontSize: 13, fontWeight: 700, lineHeight: '18px' }}>{initials(leadDisplayName(lead))}</span>
               </div>
               <div style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span className={s.clamp1} style={{ flexGrow: 1, minWidth: 0, color: 'var(--color-text-primary-3)', fontSize: 14, fontWeight: unread ? 700 : 600, lineHeight: 1.4 }}>{leadDisplayName(lead)}</span>
-                  <span style={{ flexShrink: 0, color: unread ? 'var(--color-brand-turquesa-oscuro)' : 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: unread ? 700 : 500, lineHeight: 1.4 }}>{listTime(lead.lastMessageAt || lead._createdAt)}</span>
+                  <span className={s.clamp1} style={{ flexGrow: 1, minWidth: 0, color: 'var(--color-text-primary-3)', fontSize: 14, fontWeight: unread ? 700 : 600, lineHeight: '20px' }}>{leadDisplayName(lead)}</span>
+                  <span style={{ flexShrink: 0, color: unread ? 'var(--color-brand-turquesa-oscuro)' : 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: unread ? 700 : 500, lineHeight: '15px' }}>{listTime(lead.lastMessageAt || lead._createdAt)}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span className={s.clamp1} style={{ flexGrow: 1, minWidth: 0, color: unread ? 'var(--color-text-primary-3)' : 'var(--color-text-secondary-3)', fontSize: 13, fontWeight: unread ? 500 : 400, lineHeight: 1.4 }}>{preview}</span>
+                  <span className={s.clamp1} style={{ flexGrow: 1, minWidth: 0, color: unread ? 'var(--color-text-primary-3)' : 'var(--color-text-secondary-3)', fontSize: 13, fontWeight: unread ? 500 : 400, lineHeight: '18px' }}>{preview}</span>
                   {unread && (
                     <div style={{ height: 20, minWidth: 20, background: 'var(--color-brand-turquesa)', borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingInline: 6, flexShrink: 0 }}>
-                      <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 11, fontWeight: 700, lineHeight: 1.4 }}>{lead.unreadCount}</span>
+                      <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 11, fontWeight: 700, lineHeight: '15px' }}>{lead.unreadCount}</span>
                     </div>
                   )}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
                     <div style={{ width: 6, height: 6, background: dotColor, borderRadius: '50%', flexShrink: 0 }} />
-                    <span className={s.clamp1} style={{ color: lead.status === 'descartado' ? 'var(--color-text-primary-3)' : 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 500, lineHeight: 1.4 }}>
+                    <span className={s.clamp1} style={{ color: lead.status === 'descartado' ? 'var(--color-text-error)' : 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 500, lineHeight: '15px' }}>
                       {lead.status === 'descartado' ? (lead.discardReason ? shortReason(lead.discardReason) : 'Descartado') : (service || 'Sin servicio')}
                     </span>
                   </div>
                   {awaiting && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
                       <ClockIcon color="var(--color-state-warning-text)" />
-                      <span style={{ color: 'var(--color-state-warning-text)', fontSize: 11, fontWeight: 600, lineHeight: 1.4, whiteSpace: 'nowrap' }}>Sin responder</span>
+                      <span style={{ color: 'var(--color-state-warning-text)', fontSize: 11, fontWeight: 600, lineHeight: '15px', whiteSpace: 'nowrap' }}>Sin responder</span>
                     </div>
                   )}
                   <div style={{ flexGrow: 1 }} />
                   {advisorName ? (
                     <div title={advisorName} style={{ width: 20, height: 20, background: 'var(--color-brand-verde-profundo)', borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
-                      <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 8, fontWeight: 700, lineHeight: 1.4 }}>{initials(advisorName)}</span>
+                      <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 8, fontWeight: 700, lineHeight: '11px' }}>{initials(advisorName)}</span>
                     </div>
                   ) : (
                     <div title="Sin asignar" style={{ width: 20, height: 20, border: '1px dashed var(--color-text-tertiary-3)', borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>

@@ -70,7 +70,7 @@ export function TopBar({ me }: { me: MeInfo | null }) {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
           <span style={{ color: 'var(--color-text-primary-3)', fontSize: 16, fontWeight: 700, lineHeight: 1.25 }}>Chat CNP y Peritus</span>
-          <span className={s.clamp1} style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: 1.4 }}>
+          <span className={s.clamp1} style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: '17px' }}>
             Leads de WhatsApp organizados por marca y etapa.
           </span>
         </div>
@@ -91,7 +91,7 @@ export function TopBar({ me }: { me: MeInfo | null }) {
             }}
           >
             <div style={{ width: 8, height: 8, background: current.color, borderRadius: '50%', flexShrink: 0 }} />
-            <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>{current.label}</span>
+            <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>{current.label}</span>
             <span className={`${s.chevron} ${open ? s.chevronOpen : ''}`} style={{ display: 'flex' }}><ChevronDownIcon color="var(--color-text-primary-3)" /></span>
           </button>
         )}
@@ -123,11 +123,11 @@ export function TopBar({ me }: { me: MeInfo | null }) {
         trigger={(open, toggle) => (
           <button onClick={toggle} className={`${s.press}`} style={{ display: 'flex', alignItems: 'center', gap: 10, overflow: 'hidden' }}>
             <div style={{ width: 32, height: 32, background: 'var(--color-brand-verde-profundo)', borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
-              <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 11, fontWeight: 700, lineHeight: 1.4 }}>{initials(name)}</span>
+              <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 11, fontWeight: 700, lineHeight: '15px' }}>{initials(name)}</span>
             </div>
             <div className={s.subtitleHide} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-              <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>{name}</span>
-              <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 400, lineHeight: 1.4 }}>{role}</span>
+              <span style={{ color: 'var(--color-text-primary-3)', fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>{name}</span>
+              <span style={{ color: 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 400, lineHeight: '15px' }}>{role}</span>
             </div>
             <span className={`${s.chevron} ${open ? s.chevronOpen : ''}`} style={{ display: 'flex' }}><ChevronDownIcon color="var(--color-text-primary-3)" /></span>
           </button>

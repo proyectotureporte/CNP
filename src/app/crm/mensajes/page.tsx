@@ -9,13 +9,13 @@ import { TopBar, type MeInfo } from '@/components/mensajeria/TopBar';
 import { InboxPanel } from '@/components/mensajeria/InboxPanel';
 import { ConversationPanel } from '@/components/mensajeria/ConversationPanel';
 import { ContactPanel } from '@/components/mensajeria/ContactPanel';
-import { CreateCrmDialog, DiscardDialog } from '@/components/mensajeria/Dialogs';
+import { DiscardDialog } from '@/components/mensajeria/Dialogs';
 import {
   leadService,
   type Advisor, type Brand, type Counts, type InboxLead, type LineStates, type Stage,
 } from '@/components/mensajeria/helpers';
 
-const dmSans = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap' });
+const dmSans = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-dm-sans' });
 
 const EMPTY_COUNTS: Counts = {
   CNP: { chats: 0, unread: 0, calificados: 0, en_cotizacion: 0, descartados: 0 },
@@ -45,7 +45,6 @@ export default function MensajesPage() {
   const [sending, setSending] = useState(false);
   const [fichaOpen, setFichaOpen] = useState(true);
   const [mobileChat, setMobileChat] = useState(false);
-  const [crmFor, setCrmFor] = useState<InboxLead | null>(null);
   const [discardFor, setDiscardFor] = useState<InboxLead | null>(null);
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null);
   const initialPicked = useRef(false);
@@ -245,17 +244,17 @@ export default function MensajesPage() {
     setStage('descartados');
   }
 
-  async function createInCrm(chosen: Brand) {
-    if (!crmFor) return null;
+  /** "Marcar como cliente": crea el cliente en el CRM con la marca del lead (o vincula el que ya exista con ese teléfono). */
+  async function markAsClient() {
+    if (!selected) return;
     try {
-      const res = await fetch(`/api/whatsapp/leads/${crmFor._id}/crm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: chosen }) });
+      const res = await fetch(`/api/whatsapp/leads/${selected._id}/crm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: selected.brand }) });
       const data = await res.json();
-      if (!data.success) { notify(data.error || 'No se pudo crear el cliente', true); return null; }
+      if (!data.success) { notify(data.error || 'No se pudo marcar como cliente', true); return; }
+      notify(data.data?.existing ? 'Cliente vinculado en el CRM' : 'Cliente creado en el CRM');
       await fetchLeads();
-      return data.data as { clientId: string; existing: boolean };
     } catch {
       notify('Error de conexión', true);
-      return null;
     }
   }
 
@@ -283,7 +282,7 @@ export default function MensajesPage() {
   const showFicha = fichaOpen && !!selected;
 
   return (
-    <div className={`${s.root} ${dmSans.className}`} style={{ display: 'flex', flexDirection: 'column' }}>
+    <div data-chat-scope className={`${s.root} ${dmSans.className} ${dmSans.variable}`} style={{ display: 'flex', flexDirection: 'column' }}>
       <TopBar me={me} />
 
       <div style={{ flexGrow: 1, minHeight: 0, display: 'flex', alignItems: 'flex-start', gap: 16, padding: 16 }}>
@@ -339,13 +338,12 @@ export default function MensajesPage() {
               onTemplate={genericTemplate}
               onTransfer={transfer}
               onDiscard={() => setDiscardFor(selected)}
-              onCreateCrm={() => setCrmFor(selected)}
+              onCreateCrm={markAsClient}
             />
           </div>
         )}
       </div>
 
-      {crmFor && <CreateCrmDialog lead={crmFor} onClose={() => setCrmFor(null)} onConfirm={createInCrm} />}
       {discardFor && <DiscardDialog lead={discardFor} onClose={() => setDiscardFor(null)} onConfirm={discard} />}
       {toast && <div className={`${s.toast} ${toast.error ? s.toastError : ''}`}>{toast.text}</div>}
     </div>
