@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { whatsappLead } from '@/lib/db';
+import { whatsappLead, whatsappEvent, queryOne } from '@/lib/db';
 import { LEAD_STATUSES } from '@/lib/types';
 import type { LeadStatus } from '@/lib/types';
 import { triggerEvent } from '@/lib/realtime/server';
@@ -36,7 +36,7 @@ export async function PATCH(
     if (stop) return stop;
     const { id } = await params;
     const body = await request.json();
-    const { status, notes, unreadCount, assignedAdvisorId, botPaused, tags, discardReason, brand } = body;
+    const { status, notes, unreadCount, assignedAdvisorId, botPaused, tags, discardReason, brand, name } = body;
 
     if (status !== undefined && !(LEAD_STATUSES as readonly string[]).includes(status)) {
       return NextResponse.json({ success: false, error: 'Etapa no válida' }, { status: 400 });
@@ -48,6 +48,11 @@ export async function PATCH(
       return NextResponse.json({ success: false, error: 'Etiquetas no válidas' }, { status: 400 });
     }
 
+    if (name !== undefined && (typeof name !== 'string' || name.trim().length > 120)) {
+      return NextResponse.json({ success: false, error: 'Nombre no válido' }, { status: 400 });
+    }
+
+    const before = await whatsappLead.getWhatsappLeadById(id);
     const cleanTags = Array.isArray(tags)
       ? Array.from(new Set((tags as string[]).map((t) => t.trim()).filter(Boolean))).slice(0, 20)
       : undefined;
@@ -60,6 +65,7 @@ export async function PATCH(
       botPaused: typeof botPaused === 'boolean' ? botPaused : undefined,
       tags: cleanTags,
       brand,
+      name: typeof name === 'string' ? name.trim() : undefined,
       // Al descartar se guarda el motivo; al salir de "descartado" se limpia.
       discardReason: status === 'descartado'
         ? (typeof discardReason === 'string' && discardReason.trim() ? discardReason.trim() : 'Descartado por el asesor')
@@ -67,6 +73,30 @@ export async function PATCH(
           ? null
           : undefined,
     });
+
+    // Línea de tiempo de la conversación (se muestra dentro del chat).
+    if (before) {
+      const actorId = request.headers.get('x-user-id');
+      const actorName = request.headers.get('x-user-name') || 'Agente';
+      const log = (kind: Parameters<typeof whatsappEvent.createLeadEvent>[0]['kind'], detail?: string | null) =>
+        whatsappEvent.createLeadEvent({ leadId: id, kind, actorId, actorName, detail });
+      if (assignedAdvisorId !== undefined) {
+        const next = assignedAdvisorId === '' ? null : assignedAdvisorId;
+        if (next !== (before.assignedAdvisorId ?? null)) {
+          if (next) {
+            const adv = await queryOne<{ name: string }>('SELECT display_name AS name FROM crm_user WHERE id = $1', [next]);
+            await log('assigned', adv?.name ?? null);
+          } else {
+            await log('unassigned');
+          }
+        }
+      }
+      if (typeof botPaused === 'boolean' && botPaused !== Boolean(before.botPaused)) {
+        await log(botPaused ? 'bot_paused' : 'bot_resumed');
+      }
+      if (brand && brand !== before.brand) await log('transferred', brand);
+      else if (status && status !== before.status) await log('status', status);
+    }
 
     triggerEvent('whatsapp:lead', { id });
 

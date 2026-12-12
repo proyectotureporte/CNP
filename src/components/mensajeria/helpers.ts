@@ -1,4 +1,4 @@
-import type { LeadStatus, WhatsappLead } from '@/lib/types';
+import type { LeadStatus, WhatsappLead, WhatsappLeadEvent } from '@/lib/types';
 
 export type Brand = 'CNP' | 'Peritus';
 export type Stage = 'calificados' | 'en_cotizacion' | 'descartados';
@@ -143,4 +143,31 @@ export function leadDisplayName(l: Pick<InboxLead, 'name' | 'phone'>): string {
 
 export function leadService(l: Pick<InboxLead, 'service' | 'motive'>): string {
   return (l.service || l.motive || '').trim();
+}
+
+export type LineState = 'open' | 'connecting' | 'close' | 'unconfigured' | 'unknown';
+export type LineStates = Record<Brand, LineState>;
+
+const STATUS_EVENT_LABEL: Record<string, string> = {
+  descartado: 'Descartados',
+  en_cotizacion: 'En cotización',
+  completado: 'Calificados',
+  convertido: 'Cliente en CRM',
+  nuevo: 'Lead nuevo',
+  en_conversacion: 'En conversación',
+};
+
+/** Texto de un evento de la conversación (sin la hora; la agrega quien lo pinta). */
+export function eventText(ev: WhatsappLeadEvent): string {
+  const actor = ev.actorName || 'Un asesor';
+  switch (ev.kind) {
+    case 'assigned':
+      return !ev.detail || ev.detail === ev.actorName ? `${actor} tomó la conversación` : `${actor} asignó la conversación a ${ev.detail}`;
+    case 'unassigned': return `${actor} quitó el asesor de la conversación`;
+    case 'bot_paused': return `${actor} pausó el bot`;
+    case 'bot_resumed': return `${actor} reanudó el bot`;
+    case 'transferred': return `${actor} transfirió el lead a ${ev.detail}`;
+    case 'status': return `${actor} movió el lead a ${STATUS_EVENT_LABEL[ev.detail || ''] || ev.detail}`;
+    default: return actor;
+  }
 }

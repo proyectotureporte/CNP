@@ -1274,6 +1274,18 @@ export interface WhatsappLead extends SanityDocument {
   notesCount?: number;
 }
 
+export type WhatsappLeadEventKind = 'assigned' | 'unassigned' | 'status' | 'bot_paused' | 'bot_resumed' | 'transferred';
+
+export interface WhatsappLeadEvent {
+  _id: string;
+  _createdAt: string;
+  leadId: string;
+  kind: WhatsappLeadEventKind;
+  actorId?: string | null;
+  actorName?: string | null;
+  detail?: string | null;
+}
+
 export interface WhatsappLeadNote {
   _id: string;
   _createdAt: string;

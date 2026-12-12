@@ -181,7 +181,7 @@ export function InboxPanel({ brand, onBrand, stage, onStage, counts, search, onS
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
                     <div style={{ width: 6, height: 6, background: dotColor, borderRadius: '50%', flexShrink: 0 }} />
-                    <span className={s.clamp1} style={{ color: lead.status === 'descartado' ? '#000000' : 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 500, lineHeight: 1.4 }}>
+                    <span className={s.clamp1} style={{ color: lead.status === 'descartado' ? 'var(--color-text-primary-3)' : 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 500, lineHeight: 1.4 }}>
                       {lead.status === 'descartado' ? (lead.discardReason ? shortReason(lead.discardReason) : 'Descartado') : (service || 'Sin servicio')}
                     </span>
                   </div>
@@ -193,7 +193,7 @@ export function InboxPanel({ brand, onBrand, stage, onStage, counts, search, onS
                   )}
                   <div style={{ flexGrow: 1 }} />
                   {advisorName ? (
-                    <div title={advisorName} style={{ width: 20, height: 20, background: '#000000', borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
+                    <div title={advisorName} style={{ width: 20, height: 20, background: 'var(--color-brand-verde-profundo)', borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
                       <span style={{ color: 'var(--color-text-on-brand-3)', fontSize: 8, fontWeight: 700, lineHeight: 1.4 }}>{initials(advisorName)}</span>
                     </div>
                   ) : (

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DM_Sans } from 'next/font/google';
 import { usePusher } from '@/hooks/usePusher';
-import type { WhatsappLeadNote, WhatsappMessage } from '@/lib/types';
+import type { WhatsappLeadEvent, WhatsappLeadNote, WhatsappMessage } from '@/lib/types';
 import s from '@/components/mensajeria/mensajeria.module.css';
 import { TopBar, type MeInfo } from '@/components/mensajeria/TopBar';
 import { InboxPanel } from '@/components/mensajeria/InboxPanel';
@@ -12,7 +12,7 @@ import { ContactPanel } from '@/components/mensajeria/ContactPanel';
 import { CreateCrmDialog, DiscardDialog } from '@/components/mensajeria/Dialogs';
 import {
   leadService,
-  type Advisor, type Brand, type Counts, type InboxLead, type Stage,
+  type Advisor, type Brand, type Counts, type InboxLead, type LineStates, type Stage,
 } from '@/components/mensajeria/helpers';
 
 const dmSans = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap' });
@@ -36,6 +36,9 @@ export default function MensajesPage() {
   const [messages, setMessages] = useState<WhatsappMessage[]>([]);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [notes, setNotes] = useState<WhatsappLeadNote[]>([]);
+  const [events, setEvents] = useState<WhatsappLeadEvent[]>([]);
+  const [lines, setLines] = useState<LineStates | null>(null);
+  const [lineSince, setLineSince] = useState<Record<string, string>>({});
   const [advisors, setAdvisors] = useState<Advisor[]>([]);
   const [me, setMe] = useState<MeInfo | null>(null);
   const [draft, setDraft] = useState('');
@@ -59,6 +62,26 @@ export default function MensajesPage() {
     if (window.innerWidth <= 1180) setFichaOpen(false);
     fetch('/api/auth/me').then((r) => r.json()).then((d) => { if (d.success) setMe(d.data); }).catch(() => {});
     fetch('/api/whatsapp/advisors').then((r) => r.json()).then((d) => { if (d.success) setAdvisors(d.data); }).catch(() => {});
+  }, []);
+
+  // Estado de conexión de los dos números (Evolution API); se revisa cada minuto.
+  useEffect(() => {
+    let alive = true;
+    const check = () => fetch('/api/whatsapp/status').then((r) => r.json()).then((d) => {
+      if (!alive || !d.success) return;
+      const next = d.data as LineStates;
+      setLines(next);
+      setLineSince((prev) => {
+        const out = { ...prev };
+        (['CNP', 'Peritus'] as const).forEach((b) => {
+          if (next[b] === 'close' || next[b] === 'connecting') { if (!out[b]) out[b] = new Date().toISOString(); } else delete out[b];
+        });
+        return out;
+      });
+    }).catch(() => {});
+    check();
+    const t = window.setInterval(check, 60000);
+    return () => { alive = false; window.clearInterval(t); };
   }, []);
 
   useEffect(() => {
@@ -102,13 +125,15 @@ export default function MensajesPage() {
   const fetchMessages = useCallback(async (leadId: string, quiet = false) => {
     if (!quiet) setLoadingMessages(true);
     try {
-      const [m, n] = await Promise.all([
+      const [m, n, e] = await Promise.all([
         fetch(`/api/whatsapp/leads/${leadId}/messages`).then((r) => r.json()),
         fetch(`/api/whatsapp/leads/${leadId}/notes`).then((r) => r.json()),
+        fetch(`/api/whatsapp/leads/${leadId}/events`).then((r) => r.json()),
       ]);
       if (selectedRef.current?._id !== leadId) return;
       if (m.success) setMessages(m.data);
       if (n.success) setNotes(n.data);
+      if (e.success) setEvents(e.data);
     } catch {
       console.error('Error fetching messages');
     } finally {
@@ -149,6 +174,7 @@ export default function MensajesPage() {
     setMobileChat(true);
     setMessages([]);
     setNotes([]);
+    setEvents([]);
     setDraft('');
     fetchMessages(lead._id);
     if (lead.unreadCount > 0) {
@@ -280,6 +306,9 @@ export default function MensajesPage() {
           className={mobileChat ? '' : s.hideOnMobileChat}
           lead={selected}
           messages={messages}
+          events={events}
+          lineState={selected ? lines?.[selected.brand] : undefined}
+          lineSince={selected ? lineSince[selected.brand] : undefined}
           loadingMessages={loadingMessages}
           advisors={advisors}
           fichaOpen={fichaOpen}
@@ -304,6 +333,7 @@ export default function MensajesPage() {
               onAssign={(id) => patchLead(selected._id, { assignedAdvisorId: id }, id ? 'Asesor asignado' : 'Asesor quitado')}
               onStage={moveStage}
               onTags={(tags) => patchLead(selected._id, { tags })}
+              onName={(name) => patchLead(selected._id, { name }, 'Nombre guardado')}
               onAddNote={addNote}
               onQuote={quoteTemplate}
               onTemplate={genericTemplate}

@@ -1,20 +1,23 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { WhatsappMessage } from '@/lib/types';
+import type { WhatsappLeadEvent, WhatsappMessage } from '@/lib/types';
 import {
-  AttachIcon, BotIcon, ChevronDownIcon, HidePanelIcon, LockIcon, PauseIcon, ReadIcon, SendIcon, MessageIcon, ArrowLeftIcon,
+  AttachIcon, BotIcon, ChevronDownIcon, ChevronUpIcon, AlertIcon, UserIcon, HidePanelIcon, LockIcon, PauseIcon, ReadIcon, SendIcon, MessageIcon, ArrowLeftIcon,
 } from './icons';
 import { Dropdown } from './Dropdown';
 import {
-  BRAND_THEME, clockTime, dayLabel, initials, leadDisplayName, leadService, sameDay, shortName, startedLabel, statusChipLabel,
-  type Advisor, type InboxLead,
+  BRAND_THEME, eventText, clockTime, dayLabel, initials, leadDisplayName, leadService, sameDay, shortName, startedLabel, statusChipLabel,
+  type Advisor, type InboxLead, type LineState,
 } from './helpers';
 import s from './mensajeria.module.css';
 
 interface Props {
   lead: InboxLead | null;
   messages: WhatsappMessage[];
+  events: WhatsappLeadEvent[];
+  lineState?: LineState;
+  lineSince?: string;
   loadingMessages: boolean;
   advisors: Advisor[];
   fichaOpen: boolean;
@@ -53,7 +56,7 @@ export function ConversationPanel(p: Props) {
   return <ConversationBody key={lead._id} {...p} lead={lead} />;
 }
 
-function ConversationBody({ lead, messages, loadingMessages, advisors, fichaOpen, onToggleFicha, onAssign, onToggleBot, onReactivate, onSend, onNote, sending, draft, onDraft, onBackToList, className }: Props & { lead: InboxLead }) {
+function ConversationBody({ lead, messages, events, lineState, lineSince, loadingMessages, advisors, fichaOpen, onToggleFicha, onAssign, onToggleBot, onReactivate, onSend, onNote, sending, draft, onDraft, onBackToList, className }: Props & { lead: InboxLead }) {
   const theme = BRAND_THEME[lead.brand];
   const [mode, setMode] = useState<'reply' | 'note'>('reply');
   const [file, setFile] = useState<File | null>(null);
@@ -66,7 +69,7 @@ function ConversationBody({ lead, messages, loadingMessages, advisors, fichaOpen
   const service = leadService(lead);
   const name = leadDisplayName(lead);
 
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [messages.length, lead._id, loadingMessages]);
+  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [messages.length, events.length, lead._id, loadingMessages]);
   useLayoutEffect(() => {
     const el = areaRef.current;
     if (!el) return;
@@ -77,19 +80,24 @@ function ConversationBody({ lead, messages, loadingMessages, advisors, fichaOpen
   const firstIncomingId = useMemo(() => messages.find((m) => m.direction === 'incoming')?._id, [messages]);
 
   const items = useMemo(() => {
-    const out: Array<{ kind: 'day'; key: string; label: string } | { kind: 'start'; key: string; label: string } | { kind: 'msg'; key: string; msg: WhatsappMessage }> = [];
+    const out: Array<{ kind: 'day'; key: string; label: string } | { kind: 'start'; key: string; label: string } | { kind: 'msg'; key: string; msg: WhatsappMessage } | { kind: 'event'; key: string; text: string; time: string }> = [];
+    const merged: Array<{ at: string; msg?: WhatsappMessage; ev?: WhatsappLeadEvent }> = [
+      ...messages.map((m) => ({ at: m.timestamp || m._createdAt, msg: m })),
+      ...events.map((ev) => ({ at: ev._createdAt, ev })),
+    ].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
     let prev: Date | null = null;
-    messages.forEach((m, i) => {
-      const d = new Date(m.timestamp || m._createdAt);
+    merged.forEach((it, i) => {
+      const d = new Date(it.at);
       if (!prev || !sameDay(prev, d)) {
-        out.push({ kind: 'day', key: `d-${i}`, label: dayLabel(m.timestamp || m._createdAt) });
-        if (i === 0) out.push({ kind: 'start', key: 'start', label: `Conversación iniciada en ${lead.brand} · ${startedLabel(m.timestamp || m._createdAt)}` });
+        out.push({ kind: 'day', key: `d-${i}`, label: dayLabel(it.at) });
+        if (i === 0) out.push({ kind: 'start', key: 'start', label: `Conversación iniciada en ${lead.brand} · ${startedLabel(it.at)}` });
       }
-      out.push({ kind: 'msg', key: m._id, msg: m });
+      if (it.msg) out.push({ kind: 'msg', key: it.msg._id, msg: it.msg });
+      else if (it.ev) out.push({ kind: 'event', key: `e-${it.ev._id}`, text: eventText(it.ev), time: clockTime(it.at) });
       prev = d;
     });
     return out;
-  }, [messages, lead.brand]);
+  }, [messages, events, lead.brand]);
 
   const filteredAdvisors = advisors.filter((a) => a.displayName.toLowerCase().includes(advisorQuery.trim().toLowerCase()));
   const advisor = lead.assignedAdvisor;
@@ -231,8 +239,31 @@ function ConversationBody({ lead, messages, loadingMessages, advisors, fichaOpen
                 </div>
               );
             }
+            if (it.kind === 'event') {
+              return (
+                <div key={it.key} style={{ display: 'flex', justifyContent: 'center' }}>
+                  <div style={{ background: 'var(--color-bg-muted-2)', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px' }}>
+                    <UserIcon size={13} color="var(--color-text-secondary-3)" />
+                    <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 500, lineHeight: 1.4 }}>{it.text} · {it.time}</span>
+                  </div>
+                </div>
+              );
+            }
             return <Bubble key={it.key} msg={it.msg} hugFirst={it.msg._id === firstIncomingId} expanded={!!expanded[it.msg._id]} onToggle={() => setExpanded((e) => ({ ...e, [it.msg._id]: !e[it.msg._id] }))} />;
           })}
+          {(lineState === 'close' || lineState === 'connecting') && (
+            <div style={{ alignSelf: 'center', maxWidth: 478, background: 'var(--color-bg-error)', border: '1px solid #F3C7CB', borderRadius: 10, display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 14px' }}>
+              <AlertIcon color="var(--color-text-error)" />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ color: 'var(--color-text-error)', fontSize: 13, fontWeight: 700, lineHeight: 1.4 }}>
+                  {lineState === 'connecting' ? `La línea ${lead.brand} se está reconectando` : `La línea ${lead.brand} se desconectó`}{lineSince ? ` · ${clockTime(lineSince)}` : ''}
+                </span>
+                <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: 1.4 }}>
+                  Mientras esté desconectada no entran mensajes ni queda registro de quién escribió.
+                </span>
+              </div>
+            </div>
+          )}
           <div ref={endRef} />
         </div>
       </div>
@@ -251,7 +282,7 @@ function ConversationBody({ lead, messages, loadingMessages, advisors, fichaOpen
               <LineChip brand={lead.brand} label={lead.brand} />
             </>
           ) : (
-            <span style={{ color: 'var(--color-state-warning-text)', fontSize: 11, fontWeight: 600, lineHeight: 1.4 }}>Solo visible para el equipo · no se envía al cliente</span>
+            <span style={{ color: 'var(--color-state-warning-text)', fontSize: 11, fontWeight: 600, lineHeight: 1.4 }}>Solo visible para tu equipo · no se envía al cliente</span>
           )}
         </div>
 
@@ -407,8 +438,8 @@ function Bubble({ msg, hugFirst, expanded, onToggle }: { msg: WhatsappMessage; h
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, alignSelf: 'stretch' }}>
             {long && (
               <button onClick={onToggle} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 12, fontWeight: 600, lineHeight: 1.4 }}>{expanded ? 'Ocultar mensaje' : 'Ver mensaje completo'}</span>
-                <span className={`${s.chevron} ${expanded ? s.chevronOpen : ''}`} style={{ display: 'flex' }}><ChevronDownIcon color="var(--color-brand-turquesa-oscuro)" /></span>
+                <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 12, fontWeight: 600, lineHeight: 1.4 }}>{expanded ? 'Contraer' : 'Ver mensaje completo'}</span>
+                <span style={{ display: 'flex' }}>{expanded ? <ChevronUpIcon color="var(--color-brand-turquesa-oscuro)" /> : <ChevronDownIcon color="var(--color-brand-turquesa-oscuro)" />}</span>
               </button>
             )}
             <div style={{ flexGrow: 1 }} />

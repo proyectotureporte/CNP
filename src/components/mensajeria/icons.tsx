@@ -91,3 +91,18 @@ export function MessageIcon(p: IconProps) {
 export function PlusNoteIcon(p: IconProps) {
   return <Box native={16} {...p}><svg viewBox="0 0 9.33 9.33" style={{overflow: "visible", position: "absolute", left: 3.333, width: "58.3333%", top: 3.333, height: "58.3333%"}}><g><path d="M0 4.67L9.33 4.67M4.67 0L4.67 9.33" fill="none" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round"/><path d="M0 4C-0.37 4 -0.67 4.3 -0.67 4.67C-0.67 5.03 -0.37 5.33 0 5.33L0 4.67L0 4ZM9.33 5.33C9.7 5.33 10 5.03 10 4.67C10 4.3 9.7 4 9.33 4L9.33 4.67L9.33 5.33ZM5.33 0C5.33 -0.37 5.03 -0.67 4.67 -0.67C4.3 -0.67 4 -0.37 4 0L4.67 0L5.33 0ZM4 9.33C4 9.7 4.3 10 4.67 10C5.03 10 5.33 9.7 5.33 9.33L4.67 9.33L4 9.33ZM0 4.67L0 5.33L9.33 5.33L9.33 4.67L9.33 4L0 4L0 4.67ZM4.67 0L4 0L4 9.33L4.67 9.33L5.33 9.33L5.33 0L4.67 0Z" fill="currentColor" stroke="none"/></g></svg></Box>;
 }
+
+export function ChevronUpIcon(p: IconProps) {
+  return <div style={{ display: 'flex', transform: 'rotate(180deg)' }}><ChevronDownIcon {...p} /></div>;
+}
+
+export function AlertIcon(p: IconProps) {
+  const size = p.size ?? 18;
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" style={{ flexShrink: 0, color: p.color, ...p.style }} aria-hidden>
+      <circle cx="9" cy="9" r="7.5" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M9 5.25V9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="9" cy="12.25" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}

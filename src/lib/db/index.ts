@@ -26,6 +26,7 @@ export * as registroPeritus from './registroPeritus';
 export * as whatsappLead from './whatsappLead';
 export * as whatsappMessage from './whatsappMessage';
 export * as whatsappNote from './whatsappNote';
+export * as whatsappEvent from './whatsappEvent';
 export * as webLead from './webLead';
 export * as stats from './stats';
 export * as blogPost from './blogPost';

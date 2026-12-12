@@ -21,6 +21,7 @@ interface Props {
   onAssign: (advisorId: string | null) => void;
   onStage: (stage: Stage) => void;
   onTags: (tags: string[]) => void;
+  onName: (name: string) => void;
   onAddNote: (text: string) => Promise<boolean>;
   onQuote: () => void;
   onTemplate: () => void;
@@ -45,6 +46,8 @@ export function ContactPanel(p: Props) {
   const [tagInput, setTagInput] = useState(false);
   const [tagText, setTagText] = useState('');
   const [noteText, setNoteText] = useState('');
+  const [editingName, setEditingName] = useState(false);
+  const [nameText, setNameText] = useState('');
   const [savingNote, setSavingNote] = useState(false);
   const tags = lead.tags ?? [];
   const other = lead.brand === 'CNP' ? 'Peritus' : 'CNP';
@@ -112,7 +115,34 @@ export function ContactPanel(p: Props) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span style={TITLE}>Información del lead</span></div>
           <div style={ROW}>
             <span style={LABEL}>Nombre</span>
-            <span style={{ color: 'var(--color-text-primary-3)', fontSize: 14, fontWeight: 600, lineHeight: '20px' }}>{lead.name?.trim() || 'Sin nombre'}</span>
+            {editingName ? (
+              <input
+                autoFocus
+                value={nameText}
+                maxLength={120}
+                placeholder="Nombre completo"
+                onChange={(e) => setNameText(e.target.value)}
+                onBlur={() => { setEditingName(false); const v = nameText.trim(); if (v && v !== (lead.name || '').trim()) p.onName(v); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') { setNameText(lead.name || ''); setEditingName(false); } }}
+                style={{ flexGrow: 1, minWidth: 0, height: 28, border: '1px solid var(--color-brand-turquesa)', borderRadius: 8, outline: 0, padding: '0 8px', fontSize: 14, fontWeight: 600, background: 'var(--color-bg-surface-3)' }}
+              />
+            ) : lead.name?.trim() ? (
+              <button
+                onClick={() => { setNameText(lead.name || ''); setEditingName(true); }}
+                title="Editar nombre"
+                className={s.press}
+                style={{ color: 'var(--color-text-primary-3)', fontSize: 14, fontWeight: 600, lineHeight: '20px', textAlign: 'left' }}
+              >{lead.name.trim()}</button>
+            ) : (
+              <button
+                onClick={() => { setNameText(''); setEditingName(true); }}
+                className={`${s.press} ${s.hoverTint}`}
+                style={{ display: 'flex', alignItems: 'center', gap: 4, borderRadius: 8, padding: '2px 6px 2px 2px' }}
+              >
+                <PlusIcon size={14} color="var(--color-brand-turquesa-oscuro)" />
+                <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>Agregar nombre</span>
+              </button>
+            )}
           </div>
           <div style={ROW}>
             <span style={LABEL}>Teléfono</span>
