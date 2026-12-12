@@ -13,6 +13,7 @@ import {
   BRAND_THEME, formatPhone, initials, leadDisplayName, leadService, noteStamp, shortName, stageOf, statusChipLabel,
   type Advisor, type InboxLead, type Stage,
 } from './helpers';
+import { LeadName } from './LeadName';
 import s from './mensajeria.module.css';
 
 interface Props {
@@ -91,7 +92,7 @@ export function ContactPanel(p: Props) {
             <span style={{ color: theme.ink, fontSize: 16, fontWeight: 700, lineHeight: '20px' }}>{initials(name)}</span>
           </div>
           <div style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span className={s.clamp1} style={{ color: 'var(--color-text-primary-3)', fontSize: 15, fontWeight: 700, lineHeight: '21px' }}>{name}</span>
+            <span className={s.clamp1} style={{ color: 'var(--color-text-primary-3)', fontSize: 15, fontWeight: 700, lineHeight: '21px' }}><LeadName lead={lead} /></span>
             <span style={{ color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: '17px' }}>{formatPhone(lead.phone)}</span>
           </div>
           <Dropdown

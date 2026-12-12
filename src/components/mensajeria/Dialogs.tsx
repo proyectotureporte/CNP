@@ -36,13 +36,13 @@ export function DiscardDialog({ lead, onClose, onConfirm }: { lead: InboxLead; o
           <button key={q} onClick={() => setReason(q)} className={`${s.press} ${s.hoverMuted}`} style={{ background: reason === q ? 'var(--color-brand-turquesa-claro)' : 'var(--color-bg-muted-2)', borderRadius: 999, padding: '4px 10px', fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary-3)' }}>{q}</button>
         ))}
       </div>
-      <textarea
+      <input
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        rows={3}
-        placeholder="Ej.: el servicio está fuera de nuestra cobertura"
+        maxLength={40}
+        placeholder="Ej.: Fuera de cobertura"
         className={s.focusRing}
-        style={{ width: '100%', border: '1px solid var(--color-border-strong-2)', borderRadius: 12, padding: '10px 12px', fontSize: 13, lineHeight: 1.4, outline: 0, resize: 'vertical' }}
+        style={{ width: '100%', height: 40, border: '1px solid var(--color-border-strong-2)', borderRadius: 12, padding: '0 12px', fontSize: 13, outline: 0 }}
       />
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18 }}>
         <button className={`${s.press} ${s.hoverSurface}`} style={btnOutline} onClick={onClose} disabled={busy}>Cancelar</button>

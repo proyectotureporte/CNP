@@ -91,6 +91,7 @@
 .toastError { background: var(--error-700); }
 
 .mobileOnly { display: none; }
+.nameShort { display: none; }
 .fichaWrap { display: flex; }
 @media (max-width: 1180px) {
   .fichaWrap { position: fixed; top: 76px; right: 16px; bottom: 16px; z-index: 50; box-shadow: 0 24px 64px rgba(13, 31, 78, .28); border-radius: 16px; }
@@ -100,6 +101,8 @@
   .fullOnMobile { width: 100% !important; }
   .subtitleHide { display: none !important; }
   .mobileOnly { display: flex; }
+  .nameFull { display: none; }
+  .nameShort { display: inline; }
 }
 
 @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }

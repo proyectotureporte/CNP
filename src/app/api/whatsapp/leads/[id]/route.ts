@@ -68,7 +68,7 @@ export async function PATCH(
       name: typeof name === 'string' ? name.trim() : undefined,
       // Al descartar se guarda el motivo; al salir de "descartado" se limpia.
       discardReason: status === 'descartado'
-        ? (typeof discardReason === 'string' && discardReason.trim() ? discardReason.trim() : 'Descartado por el asesor')
+        ? (typeof discardReason === 'string' && discardReason.trim() ? discardReason.trim().slice(0, 40) : 'Descartado por el asesor')
         : status
           ? null
           : undefined,

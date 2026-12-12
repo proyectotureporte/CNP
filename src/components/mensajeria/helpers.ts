@@ -91,19 +91,19 @@ export function listTime(iso: string | null | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
   const now = new Date();
-  if (sameDay(d, now)) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (sameDay(d, now)) return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
   const diff = Math.round((startOfDay(now) - startOfDay(d)) / 86400000);
   if (diff === 1) return 'ayer';
   return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
 }
 
-/** "09:58 a. m." */
+/** "9:58 a. m." (sin cero inicial) */
 export function clockTime(iso: string | null | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
   const h = d.getHours();
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${String(h12).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+  return `${h12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
 }
 
 /** "4:12 p. m." */
@@ -140,6 +140,19 @@ export function noteStamp(iso: string): string {
 
 export function leadDisplayName(l: Pick<InboxLead, 'name' | 'phone'>): string {
   return l.name?.trim() || formatPhone(l.phone) || 'Sin nombre';
+}
+
+/** Versión corta para pantallas pequeñas: nombre + primer apellido ("Andrés Alberto Sánchez Lara" → "Andrés Sánchez"). */
+export function shortLeadName(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 2) return parts.join(' ');
+  return `${parts[0]} ${parts.length >= 4 ? parts[2] : parts[1]}`;
+}
+
+/** Motivo de descarte tal como se muestra: sin prefijo "Motivo:", sin punto final y con mayúscula inicial. */
+export function discardLabel(reason: string | null | undefined): string {
+  const clean = (reason || '').replace(/^motivo:\s*/i, '').replace(/\.+$/, '').trim() || 'Descartado por el asesor';
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
 
 export function leadService(l: Pick<InboxLead, 'service' | 'motive'>): string {

@@ -7,9 +7,10 @@ import {
 } from './icons';
 import { Dropdown } from './Dropdown';
 import {
-  BRAND_THEME, eventText, clockTime, dayLabel, initials, leadDisplayName, leadService, sameDay, shortName, startedLabel, statusChipLabel,
+  BRAND_THEME, discardLabel, eventText, clockTime, dayLabel, initials, leadDisplayName, leadService, sameDay, shortName, startedLabel, statusChipLabel,
   type Advisor, type InboxLead, type LineState,
 } from './helpers';
+import { LeadName } from './LeadName';
 import s from './mensajeria.module.css';
 
 interface Props {
@@ -135,7 +136,7 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
         </div>
         <div style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            <span className={s.clamp1} style={{ color: 'var(--color-text-primary-3)', fontSize: 15, fontWeight: 700, lineHeight: '21px' }}>{name}</span>
+            <span className={s.clamp1} style={{ color: 'var(--color-text-primary-3)', fontSize: 15, fontWeight: 700, lineHeight: '21px' }}><LeadName lead={lead} /></span>
             <StatusChip status={lead.status} brand={lead.brand} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -195,7 +196,7 @@ function ConversationBody({ lead, messages, events, lineState, lineSince, loadin
         </span>
         <span className={s.clamp1} style={{ flexGrow: 1, minWidth: 0, color: 'var(--color-text-secondary-3)', fontSize: 12, fontWeight: 400, lineHeight: '17px' }}>
           {discarded
-            ? `Motivo: ${(lead.discardReason || 'Descartado por el asesor').replace(/^motivo:\s*/i, '').replace(/\.$/, '')}.`
+            ? `Motivo: ${discardLabel(lead.discardReason)}`
             : lead.botPaused ? 'Un asesor atiende esta conversación; el bot no responde.' : 'Responde automáticamente los mensajes nuevos.'}
         </span>
         <button

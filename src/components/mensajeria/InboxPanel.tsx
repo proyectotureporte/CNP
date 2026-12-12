@@ -2,9 +2,10 @@
 
 import { ClockIcon, SearchIcon, UserIcon } from './icons';
 import {
-  BRAND_THEME, IDLE_TILE, STAGE_LABEL, STAGE_SUMMARY, initials, leadDisplayName, leadService, listTime,
+  BRAND_THEME, IDLE_TILE, discardLabel, STAGE_LABEL, STAGE_SUMMARY, initials, leadDisplayName, leadService, listTime,
   type Brand, type Counts, type InboxLead, type Stage,
 } from './helpers';
+import { LeadName } from './LeadName';
 import s from './mensajeria.module.css';
 
 interface Props {
@@ -167,7 +168,7 @@ export function InboxPanel({ brand, onBrand, stage, onStage, counts, search, onS
               </div>
               <div style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span className={s.clamp1} style={{ flexGrow: 1, minWidth: 0, color: 'var(--color-text-primary-3)', fontSize: 14, fontWeight: unread ? 700 : 600, lineHeight: '20px' }}>{leadDisplayName(lead)}</span>
+                  <span className={s.clamp1} style={{ flexGrow: 1, minWidth: 0, color: 'var(--color-text-primary-3)', fontSize: 14, fontWeight: unread ? 700 : 600, lineHeight: '20px' }}><LeadName lead={lead} /></span>
                   <span style={{ flexShrink: 0, color: unread ? 'var(--color-brand-turquesa-oscuro)' : 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: unread ? 700 : 500, lineHeight: '15px' }}>{listTime(lead.lastMessageAt || lead._createdAt)}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -182,7 +183,7 @@ export function InboxPanel({ brand, onBrand, stage, onStage, counts, search, onS
                   <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
                     <div style={{ width: 6, height: 6, background: dotColor, borderRadius: '50%', flexShrink: 0 }} />
                     <span className={s.clamp1} style={{ color: lead.status === 'descartado' ? 'var(--color-text-error)' : 'var(--color-text-tertiary-3)', fontSize: 11, fontWeight: 500, lineHeight: '15px' }}>
-                      {lead.status === 'descartado' ? (lead.discardReason ? shortReason(lead.discardReason) : 'Descartado') : (service || 'Sin servicio')}
+                      {lead.status === 'descartado' ? discardLabel(lead.discardReason) : (service || 'Sin servicio')}
                     </span>
                   </div>
                   {awaiting && (
@@ -209,10 +210,4 @@ export function InboxPanel({ brand, onBrand, stage, onStage, counts, search, onS
       </div>
     </div>
   );
-}
-
-/** El motivo de descarte puede ser largo: en el listado solo cabe una etiqueta corta. */
-function shortReason(reason: string): string {
-  const clean = reason.replace(/^motivo:\s*/i, '').trim();
-  return clean.length > 28 ? `${clean.slice(0, 27)}…` : clean;
 }

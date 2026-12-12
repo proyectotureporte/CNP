@@ -6,7 +6,10 @@ import { brandForInstance, type WhatsappBrand } from '@/lib/whatsapp';
 
 /** Línea (número) que recibió el mensaje: `brand` explícita o derivada de la instancia de Evolution. */
 function resolveBrand(body: { brand?: string; instance?: string }): WhatsappBrand | undefined {
-  if (body.brand === 'CNP' || body.brand === 'Peritus') return body.brand;
+  // `marca` lo usa el flujo antiguo de fin de semana; `brand` el flujo nuevo.
+  const declared = String(body.brand ?? (body as { marca?: string }).marca ?? '').trim().toLowerCase();
+  if (declared === 'cnp') return 'CNP';
+  if (declared === 'peritus') return 'Peritus';
   return brandForInstance(body.instance);
 }
 
@@ -45,6 +48,7 @@ async function handleMessage(body: {
   sender: 'client' | 'ai' | 'agent';
   brand?: string;
   instance?: string;
+  pushName?: string;
 }) {
   const { phone, content, direction, sender } = body;
   const lineBrand = resolveBrand(body);
@@ -54,6 +58,13 @@ async function handleMessage(body: {
   }
 
   const leadId = await whatsappLead.findOrCreateLeadByPhone(phone, lineBrand);
+
+  // Nombre real del contacto (perfil de WhatsApp) mientras el lead no tenga uno; nunca pisa el que dio el cliente o editó un asesor.
+  const profileName = typeof body.pushName === 'string' ? body.pushName.trim().slice(0, 120) : '';
+  if (direction === 'incoming' && profileName) {
+    const existing = await whatsappLead.getWhatsappLeadById(leadId);
+    if (existing && !existing.name?.trim()) await whatsappLead.updateWhatsappLead(leadId, { name: profileName });
+  }
 
   await whatsappMessage.createWhatsappMessage({
     leadId,
@@ -104,7 +115,8 @@ async function handleComplete(body: {
   const advance = !current || current.status === 'nuevo' || current.status === 'en_conversacion' || current.status === 'completado';
 
   await whatsappLead.updateWhatsappLead(leadId, {
-    name: nombre || '',
+    // Solo reemplaza el nombre si la conversación entregó uno (no borra el del perfil ni el editado por un asesor).
+    name: nombre?.trim() ? nombre.trim() : undefined,
     city: ciudad || '',
     motive: motivo || '',
     brand,
