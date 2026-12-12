@@ -22,6 +22,12 @@ export function brandForInstance(instance?: string | null): WhatsappBrand | unde
   return undefined;
 }
 
+/** Si la línea tiene un bot propio en n8n, a dónde reenviar el aviso de Evolution (EVOLUTION_FORWARD_CNP / EVOLUTION_FORWARD_PERITUS). */
+export function forwardUrlForBrand(brand: WhatsappBrand): string | undefined {
+  const v = brand === 'CNP' ? process.env.EVOLUTION_FORWARD_CNP : process.env.EVOLUTION_FORWARD_PERITUS;
+  return v?.trim() || undefined;
+}
+
 function normalizeColombianPhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, '');
   if (!digits) return null;

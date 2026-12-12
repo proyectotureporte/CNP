@@ -101,9 +101,13 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'Error enviando mensaje WhatsApp' }, { status: 502 });
     }
 
+    let externalId: string | null = null;
+    try { externalId = (await waResponse.json())?.key?.id ?? null; } catch { /* sin id: se deduplica por texto */ }
+
     const messageId = await whatsappMessage.createWhatsappMessage({
       leadId: id,
       direction: 'outgoing',
+      externalId,
       content: content || (file ? `Documento enviado: ${file.name}` : ''),
       sender: 'agent',
       agentName,

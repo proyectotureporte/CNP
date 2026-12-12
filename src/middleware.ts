@@ -16,6 +16,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/api/auth/') ||
     pathname === '/api/admin/init' ||
     pathname === '/api/whatsapp/webhook' ||
+    pathname === '/api/whatsapp/evolution' ||
     pathname === '/api/cron/check-alerts' ||
     pathname === '/api/web-form' ||
     pathname.startsWith('/api/public/document-upload') ||
