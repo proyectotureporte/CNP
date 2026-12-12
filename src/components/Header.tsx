@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useEffect } from "react";
 
 const navItems = [
@@ -49,7 +50,7 @@ export default function Header() {
         }}
       >
         {/* Logo */}
-        <a
+        <Link
           href="/"
           onClick={() => setMenuOpen(false)}
           style={{ display: "flex", alignItems: "center", textDecoration: "none" }}
@@ -62,7 +63,7 @@ export default function Header() {
             style={{ height: "85px", width: "auto" }}
             priority
           />
-        </a>
+        </Link>
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex" style={{ alignItems: "center", gap: "0" }}>
