@@ -319,6 +319,17 @@ export function ContactPanel(p: Props) {
               <Action icon={<TransferIcon color="var(--color-text-primary-3)" />} label={`Transferir a ${other}`} onClick={p.onTransfer} />
             </>
           )}
+          {stage !== 'en_cotizacion' && (converted ? (
+            <Link href={`/crm/clients/${converted}`} className={`${s.press} ${s.hoverTint}`} style={crmStyle}>
+              <UserIcon size={16} color="var(--color-brand-turquesa-oscuro)" />
+              <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>Ver cliente en el CRM</span>
+            </Link>
+          ) : (
+            <button onClick={p.onCreateCrm} className={`${s.press} ${s.hoverTint}`} style={crmStyle}>
+              <UserIcon size={16} color="var(--color-brand-turquesa-oscuro)" />
+              <span style={{ color: 'var(--color-brand-turquesa-oscuro)', fontSize: 13, fontWeight: 600, lineHeight: '18px' }}>Crear en CRM</span>
+            </button>
+          ))}
           {stage !== 'descartados' && (
             <Action icon={<CircleCheckIcon color="var(--color-text-error)" />} label="Descartar lead" danger onClick={p.onDiscard} />
           )}
@@ -327,6 +338,11 @@ export function ContactPanel(p: Props) {
     </div>
   );
 }
+
+const crmStyle = {
+  height: 40, background: 'var(--color-brand-turquesa-claro)', border: '1px solid var(--color-brand-turquesa)', borderRadius: 10, overflow: 'hidden',
+  alignSelf: 'stretch', display: 'flex', alignItems: 'center', gap: 10, paddingInline: 12, flexShrink: 0,
+} as const;
 
 function Action({ icon, label, onClick, danger }: { icon: React.ReactNode; label: string; onClick: () => void; danger?: boolean }) {
   return (

@@ -9,7 +9,7 @@ import { TopBar, type MeInfo } from '@/components/mensajeria/TopBar';
 import { InboxPanel } from '@/components/mensajeria/InboxPanel';
 import { ConversationPanel } from '@/components/mensajeria/ConversationPanel';
 import { ContactPanel } from '@/components/mensajeria/ContactPanel';
-import { DiscardDialog } from '@/components/mensajeria/Dialogs';
+import { CreateCrmDialog, DiscardDialog } from '@/components/mensajeria/Dialogs';
 import {
   leadService,
   type Advisor, type Brand, type Counts, type InboxLead, type LineStates, type Stage,
@@ -45,6 +45,7 @@ export default function MensajesPage() {
   const [sending, setSending] = useState(false);
   const [fichaOpen, setFichaOpen] = useState(true);
   const [mobileChat, setMobileChat] = useState(false);
+  const [crmFor, setCrmFor] = useState<InboxLead | null>(null);
   const [discardFor, setDiscardFor] = useState<InboxLead | null>(null);
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null);
   const initialPicked = useRef(false);
@@ -244,17 +245,18 @@ export default function MensajesPage() {
     setStage('descartados');
   }
 
-  /** "Marcar como cliente": crea el cliente en el CRM con la marca del lead (o vincula el que ya exista con ese teléfono). */
-  async function markAsClient() {
-    if (!selected) return;
+  /** "Crear en CRM": crea el cliente con los datos del chat y la marca elegida (o vincula el que ya exista con ese teléfono). */
+  async function createInCrm(chosen: Brand) {
+    if (!crmFor) return null;
     try {
-      const res = await fetch(`/api/whatsapp/leads/${selected._id}/crm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: selected.brand }) });
+      const res = await fetch(`/api/whatsapp/leads/${crmFor._id}/crm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: chosen }) });
       const data = await res.json();
-      if (!data.success) { notify(data.error || 'No se pudo marcar como cliente', true); return; }
-      notify(data.data?.existing ? 'Cliente vinculado en el CRM' : 'Cliente creado en el CRM');
+      if (!data.success) { notify(data.error || 'No se pudo crear el cliente', true); return null; }
       await fetchLeads();
+      return data.data as { clientId: string; existing: boolean };
     } catch {
       notify('Error de conexión', true);
+      return null;
     }
   }
 
@@ -338,12 +340,13 @@ export default function MensajesPage() {
               onTemplate={genericTemplate}
               onTransfer={transfer}
               onDiscard={() => setDiscardFor(selected)}
-              onCreateCrm={markAsClient}
+              onCreateCrm={() => setCrmFor(selected)}
             />
           </div>
         )}
       </div>
 
+      {crmFor && <CreateCrmDialog lead={crmFor} onClose={() => setCrmFor(null)} onConfirm={createInCrm} />}
       {discardFor && <DiscardDialog lead={discardFor} onClose={() => setDiscardFor(null)} onConfirm={discard} />}
       {toast && <div className={`${s.toast} ${toast.error ? s.toastError : ''}`}>{toast.text}</div>}
     </div>
