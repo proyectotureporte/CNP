@@ -21,7 +21,7 @@ export async function GET() {
   const quotes = await query<{ _id: string; _createdAt: string; nombre: string | null; email: string; telefono: string | null; mensaje: string }>(
     `SELECT id AS "_id", created_at AS "_createdAt", nombre, email, telefono,
        concat_ws(' · ', nullif(tipo_peritaje, ''), nullif(ciudad, ''), nullif(descripcion, '')) AS mensaje
-     FROM cotizacion ORDER BY created_at DESC LIMIT 500`).catch(() => []);
+     FROM cotizacion ORDER BY created_at DESC LIMIT 500`).catch((error) => { console.error('[web-form/list] cotizaciones de PERITUS:', error); return []; });
   const data = [
     ...leads,
     ...quotes.map((q) => ({ ...q, origen: 'cotizacion_peritus', estado: 'nuevo' })),
