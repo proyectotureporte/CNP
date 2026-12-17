@@ -3,6 +3,7 @@ import { caseLawyer, crmUser } from '@/lib/db';
 import { actorUserReference, requireCaseAccess } from '@/lib/auth/caseAccess';
 import { canEditCase } from '@/lib/auth/permissions';
 import { hashPassword } from '@/lib/auth/passwords';
+import { tempPassword } from '@/lib/auth/tempPassword';
 import { sendCredentialsEmail } from '@/lib/email';
 import { logCaseEvent } from '@/lib/sanity/logEvent';
 import { auditEntityChange } from '@/lib/audit';
@@ -72,7 +73,7 @@ export async function POST(
         userId = existing._id;
         if (!existing.active) await crmUser.updateUser(existing._id, { active: true });
       } else {
-        const password = `CNP${Math.random().toString(36).slice(2, 10)}`;
+        const password = tempPassword();
         const user = await crmUser.createUser({
           username: email,
           email,

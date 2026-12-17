@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireContentSecret } from '@/lib/content/secret'
 import { blogPost } from '@/lib/db'
+import { sanitizeBlogHtml } from '@/lib/blog/sanitize'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
       extracto: body.extracto,
       categoria: body.categoria,
       imagenUrl: body.imagenUrl,
-      contenidoHtml: body.contenidoHtml,
+      contenidoHtml: body.contenidoHtml === undefined ? undefined : sanitizeBlogHtml(body.contenidoHtml),
       tags: Array.isArray(body.tags) ? body.tags : undefined,
       publicado: body.publicado,
       fechaPublicacion: body.fechaPublicacion ?? null,
@@ -57,7 +58,7 @@ export async function PUT(request: NextRequest) {
       extracto: body.extracto,
       categoria: body.categoria,
       imagenUrl: body.imagenUrl,
-      contenidoHtml: body.contenidoHtml,
+      contenidoHtml: body.contenidoHtml === undefined ? undefined : sanitizeBlogHtml(body.contenidoHtml),
       tags: Array.isArray(body.tags) ? body.tags : undefined,
       publicado: body.publicado,
       fechaPublicacion: body.fechaPublicacion ?? null,

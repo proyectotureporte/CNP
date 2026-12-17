@@ -9,7 +9,11 @@ const path = require('path');
 // ─── CONFIG ────────────────────────────────────────────────────────────────
 const PROJECT_ID = 'fbva5pcb';
 const DATASET = 'production';
-const TOKEN = 'TOKEN_ELIMINADO';
+const TOKEN = process.env.SANITY_API_TOKEN;
+if (!TOKEN) {
+  console.error('Falta SANITY_API_TOKEN en el entorno (ver .env.local del servidor).');
+  process.exit(1);
+}
 const API_VERSION = '2024-01-01';
 const BRAND = 'CNP';
 

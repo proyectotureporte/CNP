@@ -4,6 +4,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { blogPost } from "@/lib/db";
+import { sanitizeBlogHtml } from "@/lib/blog/sanitize";
 import { ARTICULO_CSS } from "../articuloCss";
 
 export const dynamic = "force-dynamic";
@@ -96,7 +97,7 @@ export default async function BlogArticuloPage(
                 <img src={post.imagenUrl} alt={post.titulo} />
               </div>
             )}
-            <div dangerouslySetInnerHTML={{ __html: post.contenidoHtml }} />
+            <div dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(post.contenidoHtml) }} />
           </article>
 
           <aside className="sidebar">
