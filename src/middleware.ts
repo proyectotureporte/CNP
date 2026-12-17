@@ -14,9 +14,7 @@ export async function middleware(request: NextRequest) {
 
   // Allow login pages, public routes, and API auth routes
   if (
-    pathname === '/admin/login' ||
     pathname.startsWith('/api/auth/') ||
-    pathname === '/api/admin/init' ||
     pathname === '/api/whatsapp/webhook' ||
     pathname === '/api/whatsapp/evolution' ||
     pathname === '/api/cron/check-alerts' ||
@@ -171,7 +169,7 @@ export async function middleware(request: NextRequest) {
   // Protect API routes
   if (pathname.startsWith('/api/')) {
     // Skip auth endpoints (already handled above)
-    if (pathname.startsWith('/api/auth/') || pathname === '/api/admin/init') {
+    if (pathname.startsWith('/api/auth/')) {
       return NextResponse.next();
     }
 

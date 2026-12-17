@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { adminConfig, crmUser } from '@/lib/db';
+import { crmUser } from '@/lib/db';
 import { comparePassword } from '@/lib/auth/passwords';
 import { signToken } from '@/lib/auth/jwt';
 import { allowAttempt, clearAttempts, clientIp } from '@/lib/auth/rateLimit';
@@ -22,7 +22,7 @@ function setSessionCookie(response: NextResponse, name: 'crm-token' | 'admin-tok
 
 /**
  * Inicio de sesión ÚNICO (correo + contraseña) para todos los perfiles: cada usuario entra directo a su
- * panel según su rol. `type: 'admin'` queda solo para el acceso maestro por contraseña (/admin/login).
+ * panel según su rol. El antiguo acceso maestro por contraseña sola (/admin/login) se eliminó: el maestro entra con su cuenta.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -38,29 +38,6 @@ export async function POST(request: NextRequest) {
     }
 
     const ip = clientIp(request);
-
-    // Acceso maestro por contraseña (solo la clave maestra; la clave secundaria fue retirada).
-    if (body.type === 'admin') {
-      if (!allowAttempt(`admin:${ip}`, MAX_ATTEMPTS, WINDOW_MS)) {
-        return NextResponse.json({ success: false, error: 'Demasiados intentos. Espera unos minutos.' }, { status: 429 });
-      }
-      const config = await adminConfig.getAdminConfig();
-      if (!config) {
-        return NextResponse.json(
-          { success: false, error: 'Sistema no inicializado. Ejecute /api/admin/init primero.' },
-          { status: 500 },
-        );
-      }
-      const isMaster = await comparePassword(password, config.masterPasswordHash);
-      if (!isMaster) {
-        return NextResponse.json({ success: false, error: 'Contraseña incorrecta' }, { status: 401 });
-      }
-      clearAttempts(`admin:${ip}`);
-      const token = await signToken({ sub: 'admin', role: 'admin', displayName: 'Maestro' });
-      const response = NextResponse.json({ success: true, data: { role: 'admin', displayName: 'Maestro', redirect: '/admin' } });
-      setSessionCookie(response, 'admin-token', token);
-      return response;
-    }
 
     const email = body.email?.trim().toLowerCase();
     if (!email) {

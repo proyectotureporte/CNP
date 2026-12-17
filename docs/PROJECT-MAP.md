@@ -50,7 +50,6 @@ CRM de peritajes judiciales para CNP (Colombia) + marca Peritus. Producción rea
 | `/crm/mensajes` | crm-token con permiso `mensajes` | Inbox WhatsApp leads; no está disponible para el perito |
 | `/crm/formularios` | crm-token (comercial_juridico) | Leads del formulario web |
 | `/crm/notifications`, `/crm/profile` | crm-token | Notificaciones y perfil; el perito externo edita contacto, banco, contraseña y HV |
-| `/admin/login` | pública | Login admin (solo contraseña maestra/secundaria) |
 | `/admin`, `/admin/users` (+`/new`, `/[id]/edit`), `/admin/clients`, `/admin/audit-logs`, `/admin/settings` | admin-token (role admin) | Admin técnico: crea, edita, activa/desactiva usuarios; clientes en lectura, logs, reportes y configuración; no opera casos |
 | `/portal/login` | pública | Login cliente (type:'portal') |
 | `/portal`, `/portal/cases(+/[id])`, `/portal/profile`, `/portal/change-password` | crm-token role=cliente | Portal del cliente final: casos propios, perfil, pagos, documentos, dictámenes aprobados y mensajes con jurídico |
@@ -60,7 +59,7 @@ CRM de peritajes judiciales para CNP (Colombia) + marca Peritus. Producción rea
 | Grupo | Rutas | Notas |
 |---|---|---|
 | Auth | `POST /api/auth/login` (type admin/crm/perito/portal), `/logout`, `GET /api/auth/me` | Públicas (exentas) |
-| Admin | `/api/admin/users` (+[id]), `/change-password`, `/clients/[id]/reset-password`, `/init`, `/seed-master`, `/migrate-brand` | Requiere role admin (middleware). `GET/PUT /users/[id]` consulta/edita; `PATCH` activa/desactiva. `/init` es PÚBLICO |
+| Admin | `/api/admin/users` (+[id]), `/clients/[id]/reset-password`, `/migrate-brand` | Requiere role admin (middleware). `GET/PUT /users/[id]` consulta/edita; `PATCH` activa/desactiva. |
 | Casos | `/api/cases` (+[id], `/assign`, `/assignment-options`, `/status`, `/commercial-status`, `/committee`, `/events` (+`/events/[eventId]` PUT edita descripción), `/documents`, `/document-upload-link`, `/activities`, `/deliverables`, `/hearings`, `/payments`, `/quotes`, `/evaluation`, `/work-plan`, `/suggest-expert`, `/messages`, `/document-requests`, `/execution`, `/payment-receipts`) | Núcleo del negocio. `/document-upload-link` requiere `canManageDocumentChecklist`, genera/reemplaza, consulta estado o revoca la invitación del caso. `/assign` acepta líder (`assignedExpert`), asociado (`associatedExpert`) o interno; DELETE retira asociados |
 | Clientes/Empresas/Peritos | `/api/clients` (+[id], `/validate`), `/api/companies`, `/api/experts` (+[id], `/validate`, `/availability`, `/assignable-cases`) | `GET /api/experts/[id]/assignable-cases` devuelve casos operativos sin perito compatibles con sus disciplinas y explica cualquier requisito de elegibilidad pendiente; la escritura reutiliza `PUT /api/cases/[id]/assign` |
 | Cotizaciones | `/api/quotes/[id]` (+`/approve`, `/reject`, `/send`, `/revise`, `/download`, PATCH seguimiento) | El cliente solo ve propuestas no borrador de sus casos; archivos se descargan por proxy autorizado. Cada propuesta fija `quoted_business_days` |
@@ -96,7 +95,7 @@ IDs `TEXT` (UUID nuevos, `_id` Sanity heredados), triggers `updated_at` e índic
 - **Login admin (maestro)**: `/login` con la contraseña maestra (`type:'admin'`) → compara SOLO con `admin_config.master_password_hash` (la secundaria quedó en NULL) → cookie `admin-token`
 - **Login CRM**: {type:'crm', email, password} → roles internos; perito externo usa `{type:'perito'}` en `/perito/login`; cliente usa el portal
 - **Login portal**: {type:'portal'} → credenciales y FK `client_id` en `crm_user` → cookie `crm-token` role cliente
-- **Middleware** (`src/middleware.ts`): exime logins, `/api/auth/*`, `/api/admin/init`, webhook WhatsApp, cron, POST público exacto de web-form y `/api/public/document-upload` (este último se autoprotege con la cookie de invitación); protege inbox/leads, inyecta `x-user-id/role/name` y la bandera JWT confiable `x-user-all-roles`, reserva `/api/admin*` a admin y redirige al perito a `/crm/cases`
+- **Middleware** (`src/middleware.ts`): exime logins, `/api/auth/*`, webhook WhatsApp, cron, POST público exacto de web-form y `/api/public/document-upload` (este último se autoprotege con la cookie de invitación); protege inbox/leads, inyecta `x-user-id/role/name` y la bandera JWT confiable `x-user-all-roles`, reserva `/api/admin*` a admin y redirige al perito a `/crm/cases`
 - **Realtime**: route handler → `triggerEvent()` (`src/lib/realtime/server.ts`) → hub en proceso → WS `/ws` (auth por cookie en upgrade, server.js) → `src/lib/realtime/client.ts` (reconexión) → hook `usePusher` (17 consumidores)
 - **Caso**: Comercial Jurídico capta, crea, cotiza, asigna y coordina; Junta decide viabilidad/valor y controla finanzas; el perito líder dirige el dictamen y puede trabajar con varios peritos asociados habilitados de disciplinas distintas; Comercial revisa y libera el dictamen al cliente
 - **Aislamiento del caso**: `caseAccess.ts` centraliza pertenencia y sanitización. Perito externo entra como líder por `assignedExpert` o como asociado por `case_associated_expert`, sin recibir datos del cliente; perito interno entra solo por `assignedFinanciero`; cliente entra por `crm_user.client_id` y no conoce al equipo pericial hasta que el dictamen final aprobado identifica a su autor
@@ -167,3 +166,5 @@ El MCP de los CRM es de solo lectura. Para CAMBIAR algo, Claude entrega un enlac
 - 2026-06-11 · QA #5 RESUELTO: regla en Nginx (`/etc/nginx/sites-available/cnp.com.co`) `if ($http_next_action) { return 444; }` — descarta los sondeos de bots a Server Actions (la app no usa Server Actions). Backup en `/root/cnp.com.co.bak-2026-06-11`. Verificado: petición con header `Next-Action` → conexión cerrada (444); tráfico legítimo intacto (GET / 200, web-form 400). Si se reinstala Nginx, re-aplicar la regla.
 
 - Matching IA (`src/lib/ai/matchingRank.ts`): con `ANTHROPIC_API_KEY` Claude reordena y justifica los peritos candidatos (solo datos profesionales y no identificables del caso; caché 10 min); sin clave o ante error queda la puntuación por reglas de `recommendExperts` y la vista lo indica.
+
+- El acceso maestro por contraseña sola (`/admin/login`, `type: 'admin'`, `/api/admin/init`, `seed-master`, contraseña secundaria) se eliminó: el maestro entra por `/login` con su cuenta (rol `admin`). La tabla `admin_config` se conserva sin uso.

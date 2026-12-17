@@ -205,7 +205,7 @@ export default function AdminSettingsPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold text-gray-900">
-                Cambiar Contraseña Secundaria
+                Cambiar mi contraseña
               </h2>
               <p className="text-xs text-gray-500">
                 Actualiza la contraseña de acceso al panel
@@ -238,7 +238,7 @@ export default function AdminSettingsPage() {
           )}
 
           <PasswordChangeForm
-            endpoint="/api/admin/change-password"
+            endpoint="/api/crm/change-password"
             onSuccess={handlePasswordChangeSuccess}
           />
 
@@ -257,8 +257,8 @@ export default function AdminSettingsPage() {
               <path d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
             </svg>
             <p className="text-xs text-amber-700">
-              La contraseña maestra no se puede cambiar desde este panel.
-              Contacta al administrador del sistema si necesitas restablecerla.
+              Aquí cambias la contraseña de tu propia cuenta. No existe un acceso aparte por contraseña
+              maestra: el maestro entra por el inicio de sesión normal con su correo.
             </p>
           </div>
         </div>
