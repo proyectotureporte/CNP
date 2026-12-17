@@ -12,7 +12,11 @@ import { hasAllRolesAccess } from '@/lib/auth/allRoles';
  * directo al Panel de Perito. Solo sirve para el rol perito; el código nunca viaja en claro en la BD.
  */
 export async function GET(request: NextRequest) {
-  const fail = () => NextResponse.redirect(new URL('/login', request.url));
+  // Detrás del proxy, request.url trae el host interno (localhost:3000): el destino se arma con el dominio público.
+  const origin = process.env.NODE_ENV === 'production'
+    ? (process.env.NEXT_PUBLIC_APP_URL || 'https://cnp.com.co').replace(/\/$/, '')
+    : request.nextUrl.origin;
+  const fail = () => NextResponse.redirect(new URL('/login', origin));
   if (!allowAttempt(`handoff:${clientIp(request)}`, 20, 10 * 60 * 1000)) return fail();
 
   const code = request.nextUrl.searchParams.get('code') ?? '';
@@ -34,7 +38,7 @@ export async function GET(request: NextRequest) {
     sub: user._id, role, displayName: user.displayName,
     allRoles: hasAllRolesAccess(user.email, role), mustChangePassword: user.mustChangePassword === true,
   });
-  const response = NextResponse.redirect(new URL(user.mustChangePassword ? '/cambiar-contrasena' : ROLE_HOME[role], request.url));
+  const response = NextResponse.redirect(new URL(user.mustChangePassword ? '/cambiar-contrasena' : ROLE_HOME[role], origin));
   response.cookies.set('crm-token', token, {
     httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7,
   });
