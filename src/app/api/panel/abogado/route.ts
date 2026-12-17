@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     const ids = list.map((c) => c._id);
     if (ids.length === 0) return NextResponse.json({ success: true, data: { canAct: actor.role === 'cliente', cases: [] } });
 
-    const [quotes, dictamen] = await Promise.all([
+    const [quotes, dictamen, owners] = await Promise.all([
       query<QuoteRow>(
         `SELECT DISTINCT ON (q.case_id) q.id, q.case_id AS "caseId", q.version, q.status::text AS status,
            q.final_value AS "finalValue", q.valid_until AS "validUntil", q.sent_at AS "sentAt",
@@ -43,6 +43,8 @@ export async function GET(request: NextRequest) {
              WHERE d.case_id = c.id AND m.step = 'parcial_3' AND d.superseded_at IS NULL AND d.file_url IS NOT NULL
              ORDER BY d.version DESC, d.created_at DESC LIMIT 1) AS "documentId"
          FROM cases c WHERE c.id = ANY($1)`, [ids]),
+      query<{ caseId: string; name: string | null }>(
+        `SELECT c.id AS "caseId", u.display_name AS name FROM cases c JOIN crm_user u ON u.id = c.responsible_user_id WHERE c.id = ANY($1)`, [ids]),
     ]);
 
     const data = await Promise.all(list.map(async (c) => {
@@ -58,6 +60,7 @@ export async function GET(request: NextRequest) {
       return {
         id: c._id, code: c.caseCode, title: c.title, status: c.status,
         executionStart: c.executionStartDate ?? null,
+        responsible: actor.role === 'cliente' ? owners.find((o) => o.caseId === c._id)?.name ?? null : null,
         quote: q && {
           id: q.id, version: q.version, status: q.status, finalValue: q.finalValue === null ? null : Number(q.finalValue),
           validUntil: q.validUntil, sentAt: q.sentAt,

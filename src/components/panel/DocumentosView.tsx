@@ -9,7 +9,7 @@ import { Card, DocStatusBadge, EmptyState, PageHeader, TD, THead, TRow, fileDate
 
 interface Doc {
   id: string; name: string; type: string; caseId: string; caseCode: string | null; caseTitle: string;
-  date: string; size: number | null; status: DocStatus; downloadUrl: string | null;
+  date: string; size: number | null; status: DocStatus; downloadUrl: string | null; responsible: string | null;
 }
 
 const FILTERS = [
@@ -40,7 +40,8 @@ export default function DocumentosView() {
 
   if (!user || docs === null) return <p style={{ color: '#9BAAB8' }}>Cargando…</p>;
 
-  if (user.role === 'perito') {
+  if (user.role === 'perito' || user.role === 'cliente') {
+    const withOwner = user.role === 'cliente';
     return (
       <>
         <PageHeader title="Documentos" subtitle={`${docs.length} documento(s) disponibles`} />
@@ -49,7 +50,7 @@ export default function DocumentosView() {
         ) : (
           <Card className="overflow-hidden">
             <table className="w-full">
-              <THead cols={['Documento', 'Caso', 'Tipo', 'Fecha', 'Estado', 'Tamaño', '']} />
+              <THead cols={withOwner ? ['Documento', 'Caso', 'Usuario responsable', 'Tipo', 'Fecha', 'Estado', 'Tamaño', ''] : ['Documento', 'Caso', 'Tipo', 'Fecha', 'Estado', 'Tamaño', '']} />
               <tbody>
                 {docs.map((d, i) => (
                   <TRow key={d.id} last={i === docs.length - 1}>
@@ -63,6 +64,7 @@ export default function DocumentosView() {
                       </div>
                     </td>
                     <td className="px-5 py-3.5"><div style={{ fontSize: 12, color: '#9BAAB8' }}>{d.caseCode ?? d.caseTitle}</div></td>
+                    {withOwner && <TD>{d.responsible ?? 'Sin asignar'}</TD>}
                     <TD mono muted>{d.type}</TD>
                     <TD mono muted>{fileDate(d.date)}</TD>
                     <td className="px-5 py-3.5"><DocStatusBadge status={d.status} /></td>

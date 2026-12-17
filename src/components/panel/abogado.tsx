@@ -6,7 +6,7 @@ import { PdfBadge, SectionLabel, labelStyle, primaryBtn, smallBtn } from './kit'
 // Piezas del Panel Abogado del prototipo «CRM CNP | PERITUS» (ProposalNotification / DictamenNotifications), con datos reales.
 
 export interface PanelCase {
-  id: string; code: string; title: string; status: string; executionStart: string | null;
+  id: string; code: string; title: string; status: string; executionStart: string | null; responsible?: string | null;
   quote: { id: string; version: number; status: string; finalValue: number | null; validUntil: string | null; sentAt: string | null; pdfUrl: string | null; installments: number } | null;
   payments: Array<{ id: string; number: number; amount: number; percentage: number; dueDate: string | null; status: string; receiptUploaded: boolean }>;
   dictamen: { approvedAt: string; downloadUrl: string; annexUrl: string | null } | null;

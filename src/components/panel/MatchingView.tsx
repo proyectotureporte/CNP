@@ -10,7 +10,7 @@ interface Expert {
   userId: string; name: string; brand: string; score: number; reasons: string[]; concerns: string[];
   interested: boolean; availability: string; experience: number | null; city: string | null; specialization: string | null;
 }
-interface PendingCase { id: string; code: string | null; title: string; disciplineLabel: string | null; priority: string; businessDays: number; experts: Expert[] }
+interface PendingCase { id: string; code: string | null; title: string; disciplineLabel: string | null; priority: string; businessDays: number; ai: boolean; experts: Expert[] }
 
 const AVAIL: Record<string, Availability> = { disponible: 'available', ocupado: 'busy', no_disponible: 'unavailable' };
 
@@ -53,7 +53,7 @@ export default function MatchingView() {
               <p style={{ fontSize: 12.5, color: '#3B82F6' }}>{c.code} · {c.title}{c.disciplineLabel ? ` · ${c.disciplineLabel}` : ''}</p>
             </div>
           </div>
-          <p style={{ fontSize: 13.5, fontWeight: 600, color: '#0F1923', marginBottom: 12 }}>Peritos recomendados por IA</p>
+          <p style={{ fontSize: 13.5, fontWeight: 600, color: '#0F1923', marginBottom: 12 }}>Peritos recomendados por IA{!c.ai && <span style={{ fontSize: 11.5, fontWeight: 500, color: '#9BAAB8', marginLeft: 8 }}>· IA no configurada: puntuación por reglas</span>}</p>
           {c.experts.length === 0 && <p style={{ fontSize: 13, color: '#9BAAB8' }}>No hay peritos activados y disponibles para esta disciplina.</p>}
           <div className="flex flex-col gap-3">
             {c.experts.map((e, i) => (
@@ -66,7 +66,7 @@ export default function MatchingView() {
                     <Pill bg="#F1F5F9" fg="#5E6E85">{e.brand}</Pill>
                     {e.interested && <Pill bg="#DCFCE7" fg="#15803D">Mostró interés</Pill>}
                   </div>
-                  <p style={{ fontSize: 12.5, color: '#5E6E85' }}>{e.specialization ?? e.reasons[0]}</p>
+                  <p style={{ fontSize: 12.5, color: '#5E6E85' }}>{c.ai ? e.reasons[0] : e.specialization ?? e.reasons[0]}</p>
                   <div className="flex items-center gap-3 mt-1.5">
                     <AvailabilityDot status={AVAIL[e.availability] ?? 'available'} />
                     <span style={{ fontSize: 12, color: '#9BAAB8' }}>{[e.experience != null ? `${e.experience} años` : '', e.city ?? ''].filter(Boolean).join(' · ')}</span>

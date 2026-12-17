@@ -37,6 +37,7 @@ const IC = {
 const NOTIF: NavItem = { href: '/panel/notificaciones', label: 'Notificaciones', icon: IC.notif, badge: 'notif' };
 
 const MENSAJES: NavItem = { href: '/panel/mensajes', label: 'Mensajes', icon: IC.mensajes, badge: 'mensajes' };
+const PERFIL: NavItem = { href: '/panel/perfil', label: 'Mi Perfil', icon: IC.profile };
 const SERVICIOS: NavItem = { href: '/panel/servicios', label: 'Servicios CNP', icon: IC.formularios };
 const DOCUMENTOS: NavItem = { href: '/panel/documentos', label: 'Documentos', icon: IC.documents };
 const MATCHING: NavItem = { href: '/panel/matching', label: 'Matching IA', icon: IC.matching };
@@ -50,7 +51,7 @@ const NAV: Partial<Record<UserRole, NavItem[]>> = {
     DOCUMENTOS,
     MENSAJES,
     NOTIF,
-    { href: '/crm/profile', label: 'Mi Perfil', icon: IC.profile },
+    PERFIL,
   ],
   auditor: [
     { href: '/panel/auditor', label: 'Casos en curso', icon: IC.audit },
@@ -59,12 +60,14 @@ const NAV: Partial<Record<UserRole, NavItem[]>> = {
   cliente: [
     { href: '/panel/abogado', label: 'Dashboard', icon: IC.dashboard, match: 'exact' },
     { href: '/portal/cases', label: 'Mis Expedientes', icon: IC.cases },
+    { href: '/panel/empresa', label: 'Usuarios de empresa', icon: IC.clients },
     SERVICIOS,
     DOCUMENTOS,
+    { href: '/panel/entregables', label: 'Entregables', icon: IC.entregas },
     { href: '/panel/abogado/pagos', label: 'Pagos', icon: IC.pagos },
     MENSAJES,
     NOTIF,
-    { href: '/portal/profile', label: 'Mi Perfil', icon: IC.profile },
+    PERFIL,
   ],
   abogado: [
     { href: '/panel/abogado', label: 'Dashboard', icon: IC.dashboard, match: 'exact' },
@@ -73,7 +76,7 @@ const NAV: Partial<Record<UserRole, NavItem[]>> = {
     DOCUMENTOS,
     { href: '/panel/abogado/pagos', label: 'Pagos', icon: IC.pagos },
     NOTIF,
-    { href: '/portal/profile', label: 'Mi Perfil', icon: IC.profile },
+    PERFIL,
   ],
   administrativo: [
     { href: '/panel/administrativo', label: 'Panel general', icon: IC.dashboard, match: 'exact' },
@@ -103,7 +106,7 @@ const NAV: Partial<Record<UserRole, NavItem[]>> = {
     SOLICITUDES,
     { href: '/crm/mensajes', label: 'Mensajes', icon: IC.mensajes },
     NOTIF,
-    { href: '/crm/profile', label: 'Mi Perfil', icon: IC.profile },
+    PERFIL,
   ],
   comercial_juridico: [
     { href: '/panel/investigacion', label: 'Panel de investigación', icon: IC.matching },

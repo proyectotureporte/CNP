@@ -12,7 +12,7 @@ export type PanelDocStatus = 'received' | 'review' | 'approved' | 'pending' | 'f
 export interface PanelDocument {
   id: string; name: string; type: string; caseId: string; caseCode: string | null; caseTitle: string;
   category: string; categoryLabel: string; date: string; size: number | null; status: PanelDocStatus;
-  downloadUrl: string | null;
+  downloadUrl: string | null; responsible: string | null;
 }
 
 export function canUseDocuments(actor: RequestActor): boolean {
@@ -44,12 +44,12 @@ export async function listDocuments(actor: RequestActor): Promise<PanelDocument[
   }
   const rows = await query<{
     id: string; fileName: string | null; description: string | null; category: string; size: number | null;
-    date: string; status: string; reviewStatus: string | null; caseId: string; caseCode: string | null; caseTitle: string;
+    date: string; status: string; reviewStatus: string | null; caseId: string; caseCode: string | null; caseTitle: string; responsible: string | null;
   }>(
     `SELECT d.id, d.file_name AS "fileName", d.description, d.category::text AS category, d.file_size::float8 AS size,
        COALESCE(d.uploaded_at, d.created_at) AS date, d.status::text AS status, d.review_status::text AS "reviewStatus",
-       c.id AS "caseId", c.case_code AS "caseCode", c.title AS "caseTitle"
-     FROM case_document d JOIN cases c ON c.id = d.case_id
+       c.id AS "caseId", c.case_code AS "caseCode", c.title AS "caseTitle", ru.display_name AS responsible
+     FROM case_document d JOIN cases c ON c.id = d.case_id LEFT JOIN crm_user ru ON ru.id = c.responsible_user_id
      WHERE d.superseded_at IS NULL AND (${scope})
        AND (d.file_name IS NOT NULL OR (d.is_required AND d.status::text = 'no_recibido'))
      ORDER BY COALESCE(d.uploaded_at, d.created_at) DESC
@@ -68,7 +68,7 @@ export async function listDocuments(actor: RequestActor): Promise<PanelDocument[
     return {
       id: r.id, name: r.fileName ?? (r.description || label), type: typeOf(r.fileName), caseId: r.caseId, caseCode: r.caseCode,
       caseTitle: r.caseTitle, category: r.category, categoryLabel: label, date: r.date, size: r.size, status,
-      downloadUrl: hasFile ? `/api/documents/${r.id}/download` : null,
+      downloadUrl: hasFile ? `/api/documents/${r.id}/download` : null, responsible: r.responsible,
     };
   });
 }

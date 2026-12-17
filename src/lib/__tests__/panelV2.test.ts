@@ -70,6 +70,9 @@ assert(canAccessPanel('comercial_juridico', '/panel/matching') && canAccessPanel
 assert(validSlots(['0-0', '4-8', '0-0']).join() === '0-0,4-8', 'horario: celdas válidas sin duplicados');
 assert(validSlots(['5-0', '0-9', 'x', '-1-2', 3, null]).length === 0 && validSlots('no es lista').length === 0, 'horario: celdas fuera de rango o mal formadas se descartan');
 assert(CONSULT_TIERS.express.price === 180000 && CONSULT_TIERS.especializada.price === 320000, 'consultas con experto: tarifas del prototipo');
+assert(canAccessPanel('cliente', '/panel/empresa') && !canAccessPanel('abogado', '/panel/empresa') && !canAccessPanel('perito', '/panel/empresa'), 'Usuarios de empresa: solo el cliente');
+assert(canAccessPanel('cliente', '/panel/entregables') && canAccessPanel('abogado', '/panel/entregables') && !canAccessPanel('perito', '/panel/entregables'), 'Entregables: cliente y abogado');
+assert((['perito', 'auditor', 'cliente', 'abogado', 'administrativo', 'junta', 'comercial_juridico'] as const).every(r => canAccessPanel(r, '/panel/perfil')), 'Mi Perfil: todos los perfiles');
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

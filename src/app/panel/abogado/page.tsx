@@ -60,6 +60,7 @@ export default function PanelAbogadoPage() {
                   {c.quote?.status === 'enviada' && <span style={{ fontSize: 10, fontWeight: 700, color: '#D97706', background: '#FEF3C7', padding: '1px 6px', borderRadius: 4 }}>PROPUESTA</span>}
                 </div>
                 <p style={{ fontSize: 13.5, fontWeight: 600, color: '#0F1923', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title}</p>
+                {c.responsible && <p style={{ fontSize: 11.5, color: '#7890AA', marginTop: 2 }}>Gestionado por <strong style={{ color: '#0F2D6E' }}>{c.responsible}</strong></p>}
               </div>
               {c.quote?.finalValue != null && <span className="font-mono-cnp" style={{ fontSize: 11, color: '#9BAAB8', flexShrink: 0 }}>{money(c.quote.finalValue)}</span>}
             </Link>

@@ -38,6 +38,8 @@ export default function MensajesView() {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const staff = Boolean(user && (user.allRoles || user.role === 'comercial_juridico'));
 
@@ -68,14 +70,15 @@ export default function MensajesView() {
   useEffect(() => { bottom.current?.scrollIntoView({ block: 'end' }); }, [messages.length, active]);
 
   async function send() {
-    if (!conv || !draft.trim() || sending) return;
+    if (!conv || (!draft.trim() && !file) || sending) return;
     setSending(true); setError('');
-    const form = new FormData(); form.append('audience', conv.audience); form.append('body', draft.trim());
+    const form = new FormData(); form.append('audience', conv.audience); form.append('body', draft.trim() || `Adjunto: ${file?.name ?? ''}`);
+    if (file) form.append('attachment', file);
     const res = await fetch(`/api/cases/${conv.caseId}/messages`, { method: 'POST', body: form });
     const json = await res.json().catch(() => ({}));
     setSending(false);
     if (!res.ok || !json.success) { setError(json.error || 'No se pudo enviar el mensaje'); return; }
-    setDraft(''); await loadThread(conv); void loadList();
+    setDraft(''); setFile(null); await loadThread(conv); void loadList();
   }
 
   const q = search.trim().toLowerCase();
@@ -147,13 +150,24 @@ export default function MensajesView() {
             </div>
             <div className="px-6 py-4" style={{ borderTop: '1px solid #EEF1F6' }}>
               {error && <p style={{ fontSize: 12, color: '#B91C1C', marginBottom: 8 }}>{error}</p>}
+              {file && (
+                <div className="flex items-center gap-2 mb-2" style={{ fontSize: 12.5, color: '#5E6E85' }}>
+                  <span className="truncate" style={{ maxWidth: 360 }}>Adjunto: {file.name}</span>
+                  <button type="button" onClick={() => setFile(null)} aria-label="Quitar adjunto" style={{ border: 'none', background: 'none', color: '#9BAAB8', cursor: 'pointer', fontSize: 16, lineHeight: 1 }}>×</button>
+                </div>
+              )}
               <div className="flex gap-3">
+                <input ref={fileRef} type="file" className="sr-only" onChange={e => { setFile(e.target.files?.[0] ?? null); e.target.value = ''; }} />
+                <button type="button" disabled={!conv.canSend} onClick={() => fileRef.current?.click()} aria-label="Adjuntar archivo" title="Adjuntar archivo (hasta 15 MB)"
+                  style={{ border: '1px solid #E4E8F0', borderRadius: 8, background: '#F8FAFC', color: '#5E6E85', width: 44, cursor: conv.canSend ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 7.5l-5 5a3 3 0 01-4.2-4.2l5.3-5.3a2 2 0 112.8 2.8L6.7 11.2a1 1 0 01-1.4-1.4L10 5.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </button>
                 <input value={draft} onChange={e => setDraft(e.target.value)} disabled={!conv.canSend}
                   onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
                   placeholder={conv.canSend ? 'Escriba un mensaje…' : 'El caso aún no tiene un Comercial Jurídico asignado'}
                   style={{ flex: 1, border: '1px solid #E4E8F0', borderRadius: 8, padding: '10px 14px', fontSize: 13.5, outline: 'none', background: '#F8FAFC', color: '#0F1923' }}
                   onFocus={e => (e.currentTarget.style.borderColor = '#0F2D6E')} onBlur={e => (e.currentTarget.style.borderColor = '#E4E8F0')} />
-                <Btn onClick={() => void send()} disabled={!conv.canSend || sending || !draft.trim()}>Enviar</Btn>
+                <Btn onClick={() => void send()} disabled={!conv.canSend || sending || (!draft.trim() && !file)}>Enviar</Btn>
               </div>
             </div>
           </>
