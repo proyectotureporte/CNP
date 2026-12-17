@@ -287,6 +287,7 @@ export interface CrmClient extends SanityDocument {
   peritusRegistro?: PeritusRegistro;
   associatedCasesCount?: number;
   soleAssociatedCaseId?: string | null;
+  portalAccess?: 'active' | 'pending' | 'none';
 }
 
 export interface Company extends SanityDocument {

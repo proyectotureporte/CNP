@@ -4,13 +4,14 @@ import { actorFromRequest } from '@/lib/auth/caseAccess';
 import { hashPassword } from '@/lib/auth/passwords';
 import { sendCredentialsEmail } from '@/lib/email';
 import { getTeam } from '@/lib/panel/empresa';
+import { tempPassword } from '@/lib/auth/tempPassword';
+import { auditEntityChange } from '@/lib/audit';
 
 function client(request: NextRequest) {
   const actor = actorFromRequest(request);
   return actor && actor.role === 'cliente' && !actor.allRoles ? actor : null;
 }
 const denied = () => NextResponse.json({ success: false, error: 'Acceso denegado' }, { status: 403 });
-const tempPassword = () => `CNP${Math.random().toString(36).slice(2, 10)}`;
 
 export async function GET(request: NextRequest) {
   try {
@@ -37,8 +38,9 @@ export async function POST(request: NextRequest) {
     const password = tempPassword();
     const user = await crmUser.createUser({ username: mail, email: mail, displayName, passwordHash: await hashPassword(password), role: 'cliente', active: true, mustChangePassword: true, clientId: team.clientId });
     if (!user) throw new Error('No fue posible crear la cuenta');
-    sendCredentialsEmail({ to: mail, clientName: displayName, username: mail, password }).catch((e) => console.error('[panel/empresa] credenciales:', e));
-    return NextResponse.json({ success: true, data: await getTeam(actor.userId) }, { status: 201 });
+    const emailSent = await sendCredentialsEmail({ to: mail, clientName: displayName, username: mail, password }).then(Boolean).catch(() => false);
+    auditEntityChange({ request, action: 'create', entityType: 'company_user', entityId: user._id, after: { correo: mail, empresa: team.clientName, correoEnviado: emailSent } });
+    return NextResponse.json({ success: true, emailSent, data: await getTeam(actor.userId) }, { status: 201 });
   } catch (error) {
     console.error('[panel/empresa] POST error:', error);
     return NextResponse.json({ success: false, error: 'Error creando el usuario' }, { status: 500 });
@@ -60,16 +62,19 @@ export async function PATCH(request: NextRequest) {
     }
     const target = team.users.find((u) => u.id === b.userId);
     if (!target || target.isMe) return NextResponse.json({ success: false, error: 'Usuario no válido' }, { status: 400 });
+    let emailSent: boolean | undefined;
     if (b.action === 'resend') {
-      if (target.status !== 'Invitación pendiente') return NextResponse.json({ success: false, error: 'Este usuario ya activó su cuenta' }, { status: 409 });
+      if (target.status === 'Acceso suspendido') return NextResponse.json({ success: false, error: 'Restablezca primero el acceso de este usuario' }, { status: 409 });
       const password = tempPassword();
       await crmUser.setUserPassword(target.id, await hashPassword(password), true);
-      sendCredentialsEmail({ to: target.email, clientName: target.name, username: target.email, password }).catch((e) => console.error('[panel/empresa] credenciales:', e));
+      emailSent = await sendCredentialsEmail({ to: target.email, clientName: target.name, username: target.email, password }).then(Boolean).catch(() => false);
+      auditEntityChange({ request, action: 'update', entityType: 'company_user', entityId: target.id, after: { acceso: 'nuevo acceso enviado', correoEnviado: emailSent } });
     } else if (b.action === 'suspend' || b.action === 'restore') {
       await crmUser.updateUser(target.id, { active: b.action === 'restore' });
       if (b.action === 'suspend') await query(`UPDATE cases SET responsible_user_id = NULL WHERE responsible_user_id = $1`, [target.id]);
+      auditEntityChange({ request, action: 'update', entityType: 'company_user', entityId: target.id, after: { acceso: b.action === 'suspend' ? 'suspendido' : 'restablecido' } });
     } else return NextResponse.json({ success: false, error: 'Acción no válida' }, { status: 400 });
-    return NextResponse.json({ success: true, data: await getTeam(actor.userId) });
+    return NextResponse.json({ success: true, emailSent, data: await getTeam(actor.userId) });
   } catch (error) {
     console.error('[panel/empresa] PATCH error:', error);
     return NextResponse.json({ success: false, error: 'Error actualizando el usuario' }, { status: 500 });

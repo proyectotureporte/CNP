@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { CASE_DOCUMENT_MAX_SIZE_BYTES, CASE_DOCUMENT_MAX_SIZE_MB } from '@/lib/files/uploadLimits';
 import { usePusher } from '@/hooks/usePusher';
 import { Avatar, Btn, EmptyState } from './kit';
 
@@ -74,10 +75,12 @@ export default function MensajesView() {
     setSending(true); setError('');
     const form = new FormData(); form.append('audience', conv.audience); form.append('body', draft.trim() || `Adjunto: ${file?.name ?? ''}`);
     if (file) form.append('attachment', file);
-    const res = await fetch(`/api/cases/${conv.caseId}/messages`, { method: 'POST', body: form });
+    let res: Response;
+    try { res = await fetch(`/api/cases/${conv.caseId}/messages`, { method: 'POST', body: form }); }
+    catch { setSending(false); setError('Error de conexión. Intente nuevamente.'); return; }
     const json = await res.json().catch(() => ({}));
     setSending(false);
-    if (!res.ok || !json.success) { setError(json.error || 'No se pudo enviar el mensaje'); return; }
+    if (!res.ok || !json.success) { setError(json.error || (res.status === 413 ? `El adjunto supera ${CASE_DOCUMENT_MAX_SIZE_MB} MB` : 'No se pudo enviar el mensaje')); return; }
     setDraft(''); setFile(null); await loadThread(conv); void loadList();
   }
 
@@ -157,8 +160,8 @@ export default function MensajesView() {
                 </div>
               )}
               <div className="flex gap-3">
-                <input ref={fileRef} type="file" className="sr-only" onChange={e => { setFile(e.target.files?.[0] ?? null); e.target.value = ''; }} />
-                <button type="button" disabled={!conv.canSend} onClick={() => fileRef.current?.click()} aria-label="Adjuntar archivo" title="Adjuntar archivo (hasta 15 MB)"
+                <input ref={fileRef} type="file" className="sr-only" onChange={e => { const f = e.target.files?.[0] ?? null; e.target.value = ''; if (f && f.size > CASE_DOCUMENT_MAX_SIZE_BYTES) { setError(`El adjunto supera ${CASE_DOCUMENT_MAX_SIZE_MB} MB`); return; } setError(''); setFile(f); }} />
+                <button type="button" disabled={!conv.canSend} onClick={() => fileRef.current?.click()} aria-label="Adjuntar archivo" title="Adjuntar archivo (hasta 50 MB)"
                   style={{ border: '1px solid #E4E8F0', borderRadius: 8, background: '#F8FAFC', color: '#5E6E85', width: 44, cursor: conv.canSend ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 7.5l-5 5a3 3 0 01-4.2-4.2l5.3-5.3a2 2 0 112.8 2.8L6.7 11.2a1 1 0 01-1.4-1.4L10 5.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { caseMessage } from '@/lib/db';
 import { requireCaseAccess, canUseMessageAudience } from '@/lib/auth/caseAccess';
 import { uploadFile } from '@/lib/sanity/assets';
+import { CASE_DOCUMENT_MAX_SIZE_BYTES, CASE_DOCUMENT_MAX_SIZE_MB } from '@/lib/files/uploadLimits';
 import { notifyUsers } from '@/lib/notify';
 import { sendInternalAlertEmail } from '@/lib/email';
 import { logCaseEvent } from '@/lib/sanity/logEvent';
@@ -9,7 +10,7 @@ import type { CaseMessageAudience } from '@/lib/types';
 import { triggerEvent } from '@/lib/realtime/server';
 
 const AUDIENCES: CaseMessageAudience[] = ['juridico_perito', 'juridico_cliente'];
-const MAX_ATTACHMENT_SIZE = 15 * 1024 * 1024;
+const MAX_ATTACHMENT_SIZE = CASE_DOCUMENT_MAX_SIZE_BYTES;
 
 function audienceForRequest(
   requested: string | null,
@@ -91,7 +92,7 @@ export async function POST(
     let uploaded: Awaited<ReturnType<typeof uploadFile>> | null = null;
     if (attachment instanceof File && attachment.size > 0) {
       if (attachment.size > MAX_ATTACHMENT_SIZE) {
-        return NextResponse.json({ success: false, error: 'El adjunto supera 15 MB' }, { status: 400 });
+        return NextResponse.json({ success: false, error: `El adjunto supera ${CASE_DOCUMENT_MAX_SIZE_MB} MB` }, { status: 400 });
       }
       uploaded = await uploadFile(
         Buffer.from(await attachment.arrayBuffer()),

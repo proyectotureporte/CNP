@@ -7,6 +7,7 @@ import { hashPassword } from '@/lib/auth/passwords';
 import { sendCredentialsEmail } from '@/lib/email';
 import { triggerEvent } from '@/lib/realtime/server';
 import { actorFromRequest } from '@/lib/auth/caseAccess';
+import { accessForClients } from '@/lib/panel/clienteAcceso';
 import { CLIENT_TYPES, type ClientType } from '@/lib/types';
 
 export async function GET(request: NextRequest) {
@@ -20,7 +21,8 @@ export async function GET(request: NextRequest) {
     const hasCases = request.nextUrl.searchParams.get('hasCases') === 'true';
 
     const clients = await crmClient.listClients({ search, brand, hasCases });
-    return NextResponse.json({ success: true, data: clients });
+    const access = await accessForClients(clients.map((c) => c._id));
+    return NextResponse.json({ success: true, data: clients.map((c) => ({ ...c, portalAccess: access.get(c._id) ?? 'none' })) });
   } catch (err) {
     console.error('[clients] GET error:', err);
     return NextResponse.json(

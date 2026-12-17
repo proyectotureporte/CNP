@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ClientAccessPanel, type PortalAccess } from './ClientAccess';
 import { Avatar, Btn, Card, EmptyState, PageHeader, SectionLabel, TD, THead, TRow } from './kit';
 
 // Usuarios de empresa (prototipo CompanyUsersView): quién accede a los casos de la organización y quién es el
@@ -20,6 +21,7 @@ export default function EmpresaView() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
+  const [managing, setManaging] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -28,15 +30,29 @@ export default function EmpresaView() {
     return () => { alive = false; };
   }, []);
 
-  async function call(method: 'POST' | 'PATCH', body: Record<string, unknown>, key: string, done?: string) {
-    setBusy(key); setError('');
+  /** Llama a la API; devuelve el mensaje de error o null si salió bien. */
+  async function request(method: 'POST' | 'PATCH', body: Record<string, unknown>, done?: string): Promise<string | null> {
     try {
       const res = await fetch('/api/panel/empresa', { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.success) { setError(j.error || 'No fue posible completar la acción'); return false; }
-      setTeam(j.data); if (done) { setNotice(done); setTimeout(() => setNotice(''), 3500); }
-      return true;
-    } catch { setError('Error de conexión. Intente nuevamente.'); return false; } finally { setBusy(''); }
+      if (!res.ok || !j.success) return j.error || 'No fue posible completar la acción';
+      setTeam(j.data);
+      const text = j.emailSent === false ? 'La cuenta quedó lista, pero el correo no pudo enviarse. Intente reenviar la invitación.' : done;
+      if (text) { setNotice(text); setTimeout(() => setNotice(''), 6000); }
+      return null;
+    } catch { return 'Error de conexión. Intente nuevamente.'; }
+  }
+  async function call(method: 'POST' | 'PATCH', body: Record<string, unknown>, key: string, done?: string): Promise<boolean> {
+    setBusy(key); setError('');
+    const err = await request(method, body, done);
+    setBusy('');
+    if (err) setError(err);
+    return !err;
+  }
+  async function callInModal(body: Record<string, unknown>, done: string): Promise<string | null> {
+    const err = await request('PATCH', body, done);
+    if (!err) setManaging(null);
+    return err;
   }
 
   if (!team) return error ? <p role="alert" style={{ color: '#B91C1C', fontSize: 13 }}>{error}</p> : <p style={{ fontSize: 13, color: '#9BAAB8' }}>Cargando…</p>;
@@ -113,9 +129,9 @@ export default function EmpresaView() {
                   </td>
                   <td className="px-5 py-4">
                     {team.isAdmin && !u.isMe && (
-                      <button disabled={busy === u.id} onClick={() => void call('PATCH', { action: u.status === 'Invitación pendiente' ? 'resend' : suspended ? 'restore' : 'suspend', userId: u.id }, u.id, u.status === 'Invitación pendiente' ? 'Invitación reenviada.' : undefined)}
+                      <button onClick={() => setManaging(u.id)}
                         style={{ background: 'none', border: 'none', color: '#1D4ED8', fontSize: 12, fontWeight: 650, cursor: 'pointer' }}>
-                        {u.status === 'Invitación pendiente' ? 'Reenviar invitación' : suspended ? 'Restablecer acceso' : 'Suspender acceso'}
+                        {u.status === 'Invitación pendiente' ? 'Reenviar invitación' : 'Gestionar acceso'}
                       </button>
                     )}
                   </td>
@@ -125,6 +141,20 @@ export default function EmpresaView() {
           </tbody>
         </table>
       </Card>
+
+      {(() => {
+        const u = team.users.find(x => x.id === managing);
+        if (!u) return null;
+        const access: PortalAccess = u.status === 'Activo' ? 'active' : u.status === 'Invitación pendiente' ? 'pending' : 'none';
+        const suspended = u.status === 'Acceso suspendido';
+        return (
+          <ClientAccessPanel title="Acceso al portal de la empresa" name={u.name} initialEmail={u.email} status={access} fixedEmail
+            linkedNote="El usuario está vinculado a la empresa y a sus expedientes. Al enviar un nuevo acceso se genera una contraseña temporal y la anterior deja de servir."
+            submitLabel={suspended ? 'Restablecer acceso' : undefined} onClose={() => setManaging(null)}
+            onSubmit={() => callInModal({ action: suspended ? 'restore' : 'resend', userId: u.id }, suspended ? 'Acceso restablecido.' : 'Nuevo acceso enviado por correo.')}
+            extra={suspended ? [] : [{ label: 'Suspender acceso', tone: 'danger', onRun: () => callInModal({ action: 'suspend', userId: u.id }, 'Acceso suspendido.') }]} />
+        );
+      })()}
 
       <div className="mt-6">
         <SectionLabel>Usuario responsable por caso</SectionLabel>

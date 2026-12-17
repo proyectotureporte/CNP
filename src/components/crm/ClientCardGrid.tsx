@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { BriefcaseBusiness, Check, Copy, Pencil, UserRound } from "lucide-react";
 import { ActionPillButton } from "@/components/ui/action-pill-button";
 import { CLIENT_TYPE_LABELS, type CrmClient } from "@/lib/types";
+import { useAuth } from "@/hooks/useAuth";
+import { canManageClients } from "@/lib/auth/permissions";
+import { ClientAccessControl } from "@/components/panel/ClientAccess";
 
 interface ClientCardGridProps {
   clients: CrmClient[];
@@ -121,6 +124,9 @@ export default function ClientCardGrid({ clients }: ClientCardGridProps) {
       setCopyMessage(`No se pudo copiar ${label.toLowerCase()}`);
     }
   }
+
+  const { user } = useAuth();
+  const canAccess = Boolean(user && canManageClients(user.role, user.allRoles));
 
   function openAssociatedCases(client: CrmClient) {
     const count = client.associatedCasesCount || 0;
@@ -239,6 +245,13 @@ export default function ClientCardGrid({ clients }: ClientCardGridProps) {
                   onCopy={() => copyValue(client._id, "notes", "Notas", client.notes)}
                 />
               </div>
+
+              {canAccess && (
+                <div className="mt-3 border-t border-border/50 pt-3">
+                  <p className="mb-1.5 text-[10px] text-muted-foreground">Acceso portal</p>
+                  <ClientAccessControl clientId={client._id} clientName={client.name} initial={client.portalAccess} compact />
+                </div>
+              )}
 
               <div className="mt-auto flex items-center justify-between gap-3 border-t border-border/50 pt-3">
                 <div className="min-w-0">

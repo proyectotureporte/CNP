@@ -62,6 +62,8 @@ import {
   canEditCase,
 } from "@/lib/auth/permissions";
 import { useAuth } from "@/hooks/useAuth";
+import { ClientAccessControl } from "@/components/panel/ClientAccess";
+import { canManageClients } from "@/lib/auth/permissions";
 
 const EMPTY_CASE_TABS: string[] = [];
 
@@ -130,6 +132,7 @@ export default function CrmCaseDetailPage({
   const [lossReason, setLossReason] = useState("");
 
   const userRole = user?.role || '';
+  const canManageAccess = Boolean(user && canManageClients(user.role, user.allRoles));
   const visibleTabs = user?.allRoles ? ALL_ROLE_CASE_TABS : ROLE_CASE_TABS[userRole] || EMPTY_CASE_TABS;
 
   useEffect(() => {
@@ -383,6 +386,9 @@ export default function CrmCaseDetailPage({
               <span className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${statusColor?.dot}`} />
               {CASE_STATUS_LABELS[caseData.status]}
             </Badge>
+            {canManageAccess && caseData.client?._id && (
+              <ClientAccessControl clientId={caseData.client._id} clientName={caseData.client.name} compact />
+            )}
             {!isCaseExpert && (
               <Badge className={`${commercialColor?.bg} ${commercialColor?.text} border-0`}>
                 <span className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${commercialColor?.dot}`} />
