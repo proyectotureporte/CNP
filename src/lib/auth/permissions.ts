@@ -30,6 +30,7 @@ const ROUTE_PERMISSION_MAP: Record<string, string> = {
   '/admin/settings': 'settings',
   '/admin/cartera': 'cartera',
 };
+// (El Administrativo abre /admin/users, /admin/clients y /admin/cartera con sus permisos; el resto es del maestro.)
 
 export function canAccessRoute(role: UserRole, pathname: string, allRoles = false): boolean {
   if (allRoles) return true;
@@ -53,8 +54,9 @@ export function canAccessRoute(role: UserRole, pathname: string, allRoles = fals
   return false;
 }
 
+// Las cuentas las crean el Administrativo y Gerencia; solo el maestro puede crear otro admin.
 export function canManageUsers(role: UserRole, allRoles = false): boolean {
-  return allRoles || role === 'admin';
+  return allRoles || role === 'admin' || role === 'administrativo';
 }
 
 export function canCreateCase(role: UserRole, allRoles = false): boolean {
@@ -81,8 +83,9 @@ export function canReviewDeliverable(role: UserRole, allRoles = false): boolean 
   return allRoles || role === 'comercial_juridico';
 }
 
+/** Pagos, cartera y comisiones: Administrativo (operación) y Gerencia (supervisión). */
 export function canAccessFinances(role: UserRole, allRoles = false): boolean {
-  return allRoles || role === 'junta';
+  return allRoles || role === 'junta' || role === 'administrativo';
 }
 
 export function canManageWorkPlanActions(role: UserRole, allRoles = false): boolean {
@@ -91,7 +94,7 @@ export function canManageWorkPlanActions(role: UserRole, allRoles = false): bool
 
 /** El perito asignado puede redactar su plan y actualizar sus actividades. */
 export function canEditWorkPlan(role: UserRole, allRoles = false): boolean {
-  return allRoles || ['comercial_juridico', 'perito_interno', 'perito'].includes(role);
+  return allRoles || ['comercial_juridico', 'perito'].includes(role);
 }
 
 /** La aprobación/devolución del plan sigue separada de quien lo redacta. */
@@ -138,7 +141,7 @@ export function canEditCase(role: UserRole, allRoles = false): boolean {
 }
 
 export function canUploadDeliverable(role: UserRole, allRoles = false): boolean {
-  return allRoles || role === 'perito_interno' || role === 'perito';
+  return allRoles || role === 'perito';
 }
 
 export function canAddCaseTimelineNote(role: UserRole, allRoles = false): boolean {
@@ -152,4 +155,25 @@ export function canEditCaseTimelineEvent(role: UserRole, allRoles = false): bool
 
 export function canUseWhatsappInbox(role: UserRole, allRoles = false): boolean {
   return allRoles || role === 'comercial_juridico';
+}
+
+// ── Paneles del rediseño V2 (/panel/*) ────────────────────────────────────────
+const PANEL_ROLES: Array<[string, string[]]> = [
+  ['/panel/perito', ['perito']],
+  ['/panel/auditor', ['auditor']],
+  ['/panel/abogado', ['cliente', 'abogado']],
+  ['/panel/administrativo', ['administrativo']],
+  ['/panel/gerencia', ['junta']],
+  ['/panel/investigacion', ['junta', 'comercial_juridico', 'administrativo']],
+  // Comunes a todos los perfiles
+  ['/panel/notificaciones', ['perito', 'auditor', 'cliente', 'abogado', 'administrativo', 'junta', 'comercial_juridico', 'admin']],
+];
+
+/** Cada perfil solo entra a su panel; el maestro (allRoles) a todos. */
+export function canAccessPanel(role: UserRole, pathname: string, allRoles = false): boolean {
+  if (allRoles) return true;
+  for (const [route, roles] of PANEL_ROLES) {
+    if (pathname === route || pathname.startsWith(route + '/')) return roles.includes(role);
+  }
+  return false;
 }

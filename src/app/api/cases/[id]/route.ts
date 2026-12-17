@@ -63,6 +63,9 @@ export async function PUT(
     if (body.title !== undefined) patch.title = body.title;
     if (body.description !== undefined) patch.description = body.description;
     if (body.dictamenObject !== undefined) patch.dictamenObject = body.dictamenObject;
+    if (body.counterpartyName !== undefined) patch.counterpartyName = String(body.counterpartyName ?? '').trim().slice(0, 200) || null;
+    if (body.counterpartyTaxId !== undefined) patch.counterpartyTaxId = String(body.counterpartyTaxId ?? '').trim().slice(0, 40) || null;
+    if (body.dictamenAnnexUrl !== undefined) patch.dictamenAnnexUrl = /^https:\/\//i.test(String(body.dictamenAnnexUrl)) ? String(body.dictamenAnnexUrl).slice(0, 1000) : null;
     if (body.city !== undefined) patch.city = body.city;
     if (body.courtName !== undefined) patch.courtName = body.courtName;
     if (body.caseNumber !== undefined) patch.caseNumber = body.caseNumber;

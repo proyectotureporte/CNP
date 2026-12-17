@@ -11,10 +11,12 @@ import s from './mensajeria.module.css';
 export interface MeInfo { displayName: string; role: string; allRoles?: boolean }
 
 const ROLE_LABEL: Record<string, string> = {
-  admin: 'Administrador',
+  admin: 'Maestro',
+  administrativo: 'Administrativo',
   comercial_juridico: 'Asesor',
-  junta: 'Junta',
-  perito_interno: 'Perito interno',
+  junta: 'Gerencia',
+  auditor: 'Auditor',
+  perito: 'Perito',
 };
 
 const PRESENCE = [
@@ -35,7 +37,7 @@ export function TopBar({ me }: { me: MeInfo | null }) {
 
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-    router.push('/crm/login');
+    router.push('/login');
   }
 
   const name = me?.displayName || 'Usuario';

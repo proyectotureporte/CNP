@@ -35,3 +35,4 @@ export * as caseMessage from './caseMessage';
 export * as documentRequest from './documentRequest';
 export * as documentUploadLink from './documentUploadLink';
 export * as caseLawyer from './caseLawyer';
+export * as companyDocument from './companyDocument';

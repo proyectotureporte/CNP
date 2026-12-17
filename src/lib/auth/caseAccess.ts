@@ -63,8 +63,10 @@ export async function getCaseAccessRow(caseId: string): Promise<CaseAccessRow | 
   );
 }
 
+// Auditor (revisa los hitos de todos los casos en curso) y administrativo (pagos) ven el expediente
+// completo en lectura; lo que pueden hacer sobre él lo limitan las rutas propias de cada panel.
 const INTERNAL_CASE_ROLES: UserRole[] = [
-  'admin', 'comercial_juridico', 'junta',
+  'admin', 'administrativo', 'comercial_juridico', 'junta', 'auditor',
 ];
 
 export async function canActorAccessCase(
@@ -72,9 +74,11 @@ export async function canActorAccessCase(
   row: CaseAccessRow,
 ): Promise<boolean> {
   if (INTERNAL_CASE_ROLES.includes(actor.role)) return true;
-  if (actor.role === 'perito_interno') return row.assignedFinancieroId === actor.userId;
   if (actor.role === 'perito') {
-    return row.assignedExpertId === actor.userId || row.associatedExpertIds.includes(actor.userId);
+    // Un solo perito asignado por caso (más sus asociados). assignedFinancieroId se conserva por datos históricos.
+    return row.assignedExpertId === actor.userId
+      || row.assignedFinancieroId === actor.userId
+      || row.associatedExpertIds.includes(actor.userId);
   }
   if (actor.role === 'cliente') {
     const clientId = await getClientIdForUser(actor.userId);

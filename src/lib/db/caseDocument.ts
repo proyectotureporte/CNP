@@ -18,7 +18,7 @@ const SELECT = `
   d.review_status AS "reviewStatus", d.review_note AS "reviewNote",
   d.reviewed_by_name AS "reviewedByName", d.reviewed_at AS "reviewedAt",
   d.supersedes_document_id AS "supersedesDocumentId", d.superseded_at AS "supersededAt",
-  d.uploaded_by_name AS "uploadedByName",
+  d.uploaded_by_name AS "uploadedByName", d.milestone_id AS "milestoneId",
   (d.upload_link_id IS NOT NULL) AS "uploadedViaLink",
   ${uploadedByObj} AS "uploadedBy",
   d.file_url AS "fileUrl"
@@ -147,6 +147,7 @@ export interface CaseDocumentInput {
   reviewedAt?: string | null;
   supersedesDocumentId?: string | null;
   supersededAt?: string | null;
+  milestoneId?: string | null;
 }
 
 export async function createCaseDocument(input: CaseDocumentInput): Promise<CaseDocument | null> {
@@ -175,6 +176,7 @@ export async function createCaseDocument(input: CaseDocumentInput): Promise<Case
     reviewed_by_name: input.reviewedByName ?? null,
     reviewed_at: input.reviewedAt ?? null,
     supersedes_document_id: input.supersedesDocumentId ?? null,
+    milestone_id: input.milestoneId ?? null,
   });
   await query(text, values);
   return getCaseDocumentById(id);

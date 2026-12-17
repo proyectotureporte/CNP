@@ -76,8 +76,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: true, data: safeList, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } });
     }
 
-    // El perito interno solo ve casos asignados mediante assignedFinanciero.
-    const financieroId = userRole === 'perito_interno' ? userId : '';
+    const financieroId = '';
 
     // Calculate deadline threshold based on filter
     let deadlineThreshold = '';
@@ -128,7 +127,7 @@ export async function POST(request: NextRequest) {
     const userName = request.headers.get('x-user-name') || 'Sistema';
     const body = await request.json();
     const {
-      title, description, dictamenObject, discipline, complexity, priority, channel,
+      title, description, dictamenObject, counterpartyName, counterpartyTaxId, discipline, complexity, priority, channel,
       clientId, estimatedAmount, hasHearing, hearingDate, hearingLink, deadlineDate,
       city, courtName, caseNumber, brand: bodyBrand,
     } = body;
@@ -175,6 +174,8 @@ export async function POST(request: NextRequest) {
       title,
       description: description || '',
       dictamenObject: dictamenObject || '',
+      counterpartyName: String(counterpartyName ?? '').trim().slice(0, 200) || null,
+      counterpartyTaxId: String(counterpartyTaxId ?? '').trim().slice(0, 40) || null,
       discipline: discipline || 'otro',
       status: 'creado',
       complexity: complexity || 'media',

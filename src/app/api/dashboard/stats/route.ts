@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     if (!actor) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
     const data = actor.allRoles
       ? await stats.getDashboardStats()
-      : actor.role === 'perito_interno'
+      : actor.role === 'perito'
       ? await stats.getCaseOnlyDashboardStats(actor.userId)
       : actor.role === 'junta'
         ? await stats.getCaseOnlyDashboardStats()

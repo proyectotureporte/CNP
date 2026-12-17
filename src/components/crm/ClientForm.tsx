@@ -313,7 +313,7 @@ export default function ClientForm({
           />
         </div>
 
-        {/* Tipo de cliente: persona natural o abogado externo; en el proceso se muestra como cliente final. */}
+        {/* Tipo de cliente: Cliente empresa o Cliente abogado (ambos entran al mismo Panel Abogado). */}
         <div>
           <label
             htmlFor="clientType"
@@ -329,8 +329,8 @@ export default function ClientForm({
             className="w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition-all duration-200 focus:border-[#2969b0] focus:outline-none focus:ring-2 focus:ring-[#2969b0]/20"
           >
             <option value="persona_natural">Persona natural</option>
-            <option value="abogado_externo">Abogado externo</option>
-            <option value="empresa">Empresa</option>
+            <option value="empresa">Cliente empresa</option>
+            <option value="abogado_externo">Cliente abogado</option>
             <option value="juez">Juez</option>
           </select>
         </div>

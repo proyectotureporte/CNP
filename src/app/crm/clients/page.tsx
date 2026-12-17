@@ -89,12 +89,12 @@ export default function CrmClientsPage() {
     async function init() {
       const meRes = await fetch("/api/auth/me");
       if (!meRes.ok) {
-        router.push("/crm/login");
+        router.push("/login");
         return;
       }
       const meData = await meRes.json();
       if (!meData.success) {
-        router.push("/crm/login");
+        router.push("/login");
         return;
       }
       setAuthorized(true);

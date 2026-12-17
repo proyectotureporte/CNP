@@ -106,7 +106,7 @@ export const columnasPie: readonly ColumnaPie[] = [
     titulo: 'Peritos',
     enlaces: [
       { texto: 'Trabaja con nosotros', href: '#perito' },
-      { texto: 'Acceso a peritos', href: '/perito/login' },
+      { texto: 'Acceso a peritos', href: '/login' },
       { texto: 'Ingresar al CRM', href: '/crm' },
     ],
   },

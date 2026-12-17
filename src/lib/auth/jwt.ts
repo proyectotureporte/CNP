@@ -6,6 +6,8 @@ export interface JWTPayload {
   role: UserRole;
   displayName: string;
   allRoles?: boolean;
+  /** Contraseña temporal asignada por un administrador: solo puede abrir «cambiar contraseña». */
+  mustChangePassword?: boolean;
 }
 
 function getSecret() {
@@ -31,6 +33,7 @@ export async function verifyToken(token: string): Promise<JWTPayload | null> {
       displayName: payload.displayName,
       // El rol admin ve y opera todo el sistema; también aplica a sesiones previas.
       allRoles: payload.allRoles === true || role === 'admin',
+      mustChangePassword: payload.mustChangePassword === true,
     };
   } catch {
     return null;

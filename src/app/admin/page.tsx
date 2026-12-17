@@ -22,7 +22,7 @@ export default function AdminDashboardPage() {
         ]);
 
         if (usersRes.status === 401 || clientsRes.status === 401) {
-          router.push("/admin/login");
+          router.push("/login");
           return;
         }
 

@@ -35,7 +35,8 @@ async function assignUser(
         { status: 400 }
       );
     }
-    const assignRole = role as AssignRole;
+    // Un solo perito asignado: el antiguo «financiero» se trata como el perito asignado.
+    const assignRole: AssignRole = role === 'assignedFinanciero' ? 'assignedExpert' : (role as AssignRole);
 
     if (!userId) {
       return NextResponse.json({ success: false, error: 'userId es requerido' }, { status: 400 });
@@ -54,16 +55,6 @@ async function assignUser(
     if (['assignedExpert', 'associatedExpert'].includes(assignRole) && user.role !== 'perito') {
       return NextResponse.json({ success: false, error: 'El usuario asignado debe tener rol perito' }, { status: 400 });
     }
-    if (assignRole === 'assignedFinanciero' && user.role !== 'perito_interno') {
-      return NextResponse.json({ success: false, error: 'El usuario no puede asumir esta asignación' }, { status: 400 });
-    }
-    if (assignRole === 'assignedFinanciero' && !['financiero', 'contable'].includes(existing.discipline)) {
-      return NextResponse.json(
-        { success: false, error: 'El perito interno solo recibe casos financieros o contables' },
-        { status: 409 },
-      );
-    }
-
     // G-01: ningún perito entra en producción sin una cuenta pagable completa.
     if (user.role === 'perito' && ['assignedExpert', 'associatedExpert'].includes(assignRole)) {
       const assignable = assignRole === 'associatedExpert'

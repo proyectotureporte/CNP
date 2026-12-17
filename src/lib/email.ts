@@ -24,7 +24,7 @@ export async function sendCredentialsEmail({
 
   const emailFrom = process.env.EMAIL_FROM || 'CNP Portal <noreply@cnp.com.co>';
   const replyTo = process.env.EMAIL_REPLY_TO || 'soporte@cnp.com.co';
-  const portalUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://cnp.com.co'}/portal/login`;
+  const portalUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://cnp.com.co'}/login`;
 
   const { data, error } = await getResend().emails.send({
     from: emailFrom,
@@ -139,7 +139,7 @@ export async function sendQuoteSentEmail({
 
   const emailFrom = process.env.EMAIL_FROM || 'CNP Portal <noreply@cnp.com.co>';
   const replyTo = process.env.EMAIL_REPLY_TO || 'soporte@cnp.com.co';
-  const portalUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://cnp.com.co'}/portal/login`;
+  const portalUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://cnp.com.co'}/login`;
   const valueLine = finalValue
     ? `Valor: $${Number(finalValue).toLocaleString('es-CO')} COP`
     : '';
@@ -315,5 +315,39 @@ export async function sendWebFormConfirmationEmail({
     return null;
   }
 
+  return data;
+}
+
+/** Código de 6 dígitos para recuperar la contraseña (vale 15 minutos). */
+export async function sendPasswordResetCodeEmail({ to, name, code }: { to: string; name: string; code: string }) {
+  if (!process.env.RESEND_API_KEY) {
+    console.warn('[email] RESEND_API_KEY not configured, skipping password reset email');
+    return null;
+  }
+  const emailFrom = process.env.EMAIL_FROM || 'CNP Portal <noreply@cnp.com.co>';
+  const replyTo = process.env.EMAIL_REPLY_TO || 'soporte@cnp.com.co';
+  const { data, error } = await getResend().emails.send({
+    from: emailFrom,
+    to,
+    replyTo,
+    subject: 'Tu código para recuperar la contraseña',
+    text: `Hola ${name},\n\nTu código de verificación es: ${code}\n\nVale 15 minutos. Si no lo pediste tú, ignora este mensaje: tu contraseña sigue igual.\n\nCNP | Peritus`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 20px;">
+        <h2 style="color: #0d1b3e;">Recuperar contrase&ntilde;a</h2>
+        <p style="color: #333333;">Hola <strong>${name}</strong>, usa este c&oacute;digo para verificar tu identidad:</p>
+        <div style="background-color: #0f2d6e; background-image: linear-gradient(#0f2d6e, #0f2d6e); border-radius: 10px; padding: 18px; margin: 16px 0; text-align: center;">
+          <span style="color: #ffffff; font-size: 30px; letter-spacing: 8px; font-weight: bold;">${code}</span>
+        </div>
+        <p style="color: #666666; font-size: 14px;">El c&oacute;digo vale 15 minutos. Si no lo pediste t&uacute;, ignora este mensaje: tu contrase&ntilde;a sigue igual.</p>
+        <hr style="border: none; border-top: 1px solid #e4e4e7; margin: 24px 0;" />
+        <p style="color: #999999; font-size: 12px;">Correo autom&aacute;tico de CNP | Peritus.</p>
+      </div>
+    `,
+  });
+  if (error) {
+    console.error('[email] Error sending password reset email:', error);
+    return null;
+  }
   return data;
 }

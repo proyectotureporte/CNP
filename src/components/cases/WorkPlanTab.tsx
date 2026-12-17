@@ -124,7 +124,7 @@ export default function WorkPlanTab({ caseId, userRole }: WorkPlanTabProps) {
 
   const role = (userRole || user?.role || '') as UserRole;
   const canEdit = !!user && canEditWorkPlan(role, user.allRoles);
-  const isExpert = role === "perito" || role === "perito_interno";
+  const isExpert = role === "perito";
   const canEditPlan = canEdit && (!plan || plan.status === "borrador" || plan.status === "rechazado");
   const canEditActivityStructure = canEditPlan && Boolean(plan);
   const canUpdateActivityStatus = canEdit && (!isExpert || plan?.status === "aprobado");
@@ -197,7 +197,7 @@ export default function WorkPlanTab({ caseId, userRole }: WorkPlanTabProps) {
         const data = await res.json();
         if (data.success) {
           setSystemUsers((data.data || []).filter((item: SystemUser) =>
-            item.role === "perito" || item.role === "perito_interno"
+            item.role === "perito"
           ));
         }
       } catch { /* ignore */ }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cases, crmUser, notification, quote } from '@/lib/db';
 import { notifyUsers } from '@/lib/notify';
 import { businessDaysBetween } from '@/lib/dates/businessDays';
+import { sendDeadlineAlerts, remindCompanyDocuments } from '@/lib/cases/deadlineAlerts';
 import type { CasePriority } from '@/lib/types';
 
 // Automatizaciones internas (item 21) — corre 3×/día vía systemd `cnp-check-alerts`:
@@ -12,6 +13,7 @@ import type { CasePriority } from '@/lib/types';
 //   5. Seguimientos comerciales vencidos (next_follow_up_date) — RF-10
 //   6. Propuestas enviadas sin respuesta ni seguimiento programado
 //   7. Reloj de ejecución según días hábiles cotizados por vencer
+//   8. Alertas al perito a 4/3/2 días hábiles de entregar el dictamen (sendDeadlineAlerts)
 
 function daysFromNow(dateStr: string): number {
   const target = new Date(dateStr);
@@ -202,6 +204,11 @@ export async function POST(request: NextRequest) {
     }
 
     await Promise.all(tasks);
+    await remindCompanyDocuments().catch((err) => console.error('[check-alerts] Documentos de CNP:', err));
+    const expertDeadlineAlerts = await sendDeadlineAlerts().catch((err) => {
+      console.error('[check-alerts] Alertas de plazo del perito:', err);
+      return 0;
+    });
 
     return NextResponse.json({
       success: true,
@@ -212,6 +219,7 @@ export async function POST(request: NextRequest) {
       followUpsDue: followUpsDue.length,
       staleQuotes: staleQuotes.length,
       executionAlerts: executionSoon.length,
+      expertDeadlineAlerts,
       notificationsCreated: createdCount,
     });
   } catch (err) {

@@ -29,7 +29,7 @@ export default function AdminNewUserPage() {
       });
 
       if (res.status === 401) {
-        router.push("/admin/login");
+        router.push("/login");
         return;
       }
 

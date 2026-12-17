@@ -54,19 +54,19 @@ export default function CrmProfilePage() {
       try {
         const res = await fetch("/api/auth/me");
         if (!res.ok) {
-          router.push("/crm/login");
+          router.push("/login");
           return;
         }
 
         const data = await res.json();
         if (!data.success) {
-          router.push("/crm/login");
+          router.push("/login");
           return;
         }
 
         setUser(data.data);
       } catch {
-        router.push("/crm/login");
+        router.push("/login");
       } finally {
         setLoading(false);
       }

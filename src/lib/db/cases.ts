@@ -24,6 +24,8 @@ const SCALARS = `
   c.id AS "_id", c.created_at AS "_createdAt", c.updated_at AS "_updatedAt",
   c.brand, c.case_code AS "caseCode", c.title, c.description,
   c.dictamen_object AS "dictamenObject", c.discipline, c.status,
+  c.counterparty_name AS "counterpartyName", c.counterparty_tax_id AS "counterpartyTaxId",
+  c.dictamen_approved_at AS "dictamenApprovedAt", c.dictamen_annex_url AS "dictamenAnnexUrl",
   c.status_changed_by_role AS "statusChangedByRole", c.complexity, c.priority,
   c.channel, c.commercial_status AS "commercialStatus", c.loss_reason AS "lossReason",
   c.execution_start_date AS "executionStartDate", c.execution_deadline AS "executionDeadline",
@@ -279,7 +281,7 @@ export async function listCasesForExpert(userId: string): Promise<CaseExpanded[]
        c.case_number AS "caseNumber", ${userContact('aj')} AS "assignedJuridico"
      FROM cases c
      LEFT JOIN crm_user aj ON aj.id = c.assigned_juridico_id
-     WHERE (c.assigned_expert_id = $1 OR EXISTS (
+     WHERE (c.assigned_expert_id = $1 OR c.assigned_financiero_id = $1 OR EXISTS (
        SELECT 1 FROM case_associated_expert cae WHERE cae.case_id = c.id AND cae.user_id = $1
      ))
        AND c.status <> 'archivado'
@@ -425,6 +427,9 @@ export interface CaseInput {
   title: string;
   description?: string | null;
   dictamenObject?: string | null;
+  counterpartyName?: string | null;
+  counterpartyTaxId?: string | null;
+  dictamenAnnexUrl?: string | null;
   clientId?: string | null;
   commercialId?: string | null;
   technicalAnalystId?: string | null;
@@ -464,6 +469,9 @@ function toColumns(input: Partial<CaseInput>): Record<string, unknown> {
     title: input.title,
     description: input.description,
     dictamen_object: input.dictamenObject,
+    counterparty_name: input.counterpartyName,
+    counterparty_tax_id: input.counterpartyTaxId,
+    dictamen_annex_url: input.dictamenAnnexUrl,
     client_id: input.clientId,
     commercial_id: input.commercialId,
     technical_analyst_id: input.technicalAnalystId,

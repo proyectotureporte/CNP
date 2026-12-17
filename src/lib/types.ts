@@ -4,9 +4,10 @@
 
 export const USER_ROLES = [
   'admin',
+  'administrativo',
   'comercial_juridico',
   'junta',
-  'perito_interno',
+  'auditor',
   'perito',
   'cliente',
   'abogado',
@@ -16,11 +17,12 @@ export type UserRole = (typeof USER_ROLES)[number];
 
 const LEGACY_ROLE_MAP: Record<string, UserRole> = {
   juridico: 'comercial_juridico',
-  administrativo: 'comercial_juridico',
   mercadeo: 'comercial_juridico',
   postventa: 'comercial_juridico',
-  financiero: 'perito_interno',
-  tecnico: 'perito_interno',
+  // Un solo rol «perito» (rediseño V2): el perito interno de CNP es un perito más, con marca CNP.
+  perito_interno: 'perito',
+  financiero: 'perito',
+  tecnico: 'perito',
 };
 
 /** Compatibilidad temporal para sesiones y filas creadas antes de la migración RBAC. */
@@ -31,13 +33,26 @@ export function normalizeUserRole(role: string | null | undefined): UserRole | n
 }
 
 export const ROLE_LABELS: Record<UserRole, string> = {
-  admin: 'Admin técnico',
-  comercial_juridico: 'Comercial Jurídico',
-  junta: 'Junta',
-  perito_interno: 'Perito Interno',
-  perito: 'Perito Externo',
+  admin: 'Maestro',
+  administrativo: 'Administrativo',
+  comercial_juridico: 'Comercial',
+  junta: 'Gerencia',
+  auditor: 'Auditor',
+  perito: 'Perito',
   cliente: 'Cliente',
   abogado: 'Abogado',
+};
+
+/** Pantalla de inicio de cada rol tras el login único. */
+export const ROLE_HOME: Record<UserRole, string> = {
+  admin: '/admin',
+  administrativo: '/panel/administrativo',
+  comercial_juridico: '/crm',
+  junta: '/panel/gerencia',
+  auditor: '/panel/auditor',
+  perito: '/panel/perito',
+  cliente: '/panel/abogado',
+  abogado: '/panel/abogado',
 };
 
 /** Roles que entran por el portal (cliente final y abogado que supervisa). */
@@ -48,9 +63,10 @@ export function isPortalRole(role: string | null | undefined): role is 'cliente'
 
 export const ROLE_COLORS: Record<UserRole, { bg: string; text: string; dot: string }> = {
   admin: { bg: 'bg-purple-50', text: 'text-purple-700', dot: 'bg-purple-500' },
+  administrativo: { bg: 'bg-cyan-50', text: 'text-cyan-700', dot: 'bg-cyan-500' },
+  auditor: { bg: 'bg-rose-50', text: 'text-rose-700', dot: 'bg-rose-500' },
   comercial_juridico: { bg: 'bg-blue-50', text: 'text-blue-700', dot: 'bg-blue-500' },
   junta: { bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' },
-  perito_interno: { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' },
   perito: { bg: 'bg-indigo-50', text: 'text-indigo-700', dot: 'bg-indigo-500' },
   cliente: { bg: 'bg-green-50', text: 'text-green-700', dot: 'bg-green-500' },
   abogado: { bg: 'bg-slate-100', text: 'text-slate-700', dot: 'bg-slate-500' },
@@ -58,9 +74,11 @@ export const ROLE_COLORS: Record<UserRole, { bg: string; text: string; dot: stri
 
 export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
   admin: ['dashboard', 'users', 'clients', 'settings', 'audit-logs', 'reports', 'notifications', 'profile', 'case-support'],
+  // Administrativo: pagos, cartera y cuentas. Sin ajustes técnicos, auditoría del sistema ni MCP.
+  administrativo: ['users', 'clients', 'payments', 'cartera', 'reports', 'notifications', 'profile'],
   comercial_juridico: ['dashboard', 'cases', 'clients', 'experts', 'quotes', 'work-plans', 'deliverables', 'evaluations', 'formularios', 'notifications', 'profile', 'mensajes'],
-  junta: ['dashboard', 'cases', 'cartera', 'commissions', 'reports', 'notifications', 'profile'],
-  perito_interno: ['dashboard', 'cases', 'work-plans', 'deliverables', 'notifications', 'profile'],
+  junta: ['dashboard', 'cases', 'experts', 'cartera', 'commissions', 'reports', 'notifications', 'profile'],
+  auditor: ['cases', 'notifications', 'profile'],
   perito: ['cases', 'work-plans', 'deliverables', 'notifications', 'profile'],
   cliente: ['cases', 'payments', 'notifications', 'profile', 'mensajes'],
   // Abogado: visibilidad sin intervención (sin cotizaciones, pagos ni mensajería).
@@ -250,8 +268,8 @@ export const CLIENT_TYPES = ['persona_natural', 'abogado_externo', 'empresa', 'j
 export type ClientType = (typeof CLIENT_TYPES)[number];
 
 export const CLIENT_TYPE_LABELS: Record<ClientType, string> = {
-  persona_natural: 'Persona natural', abogado_externo: 'Abogado externo',
-  empresa: 'Empresa', juez: 'Juez',
+  persona_natural: 'Persona natural', abogado_externo: 'Cliente abogado',
+  empresa: 'Cliente empresa', juez: 'Juez',
 };
 
 export interface CrmClient extends SanityDocument {
@@ -293,6 +311,10 @@ export interface Case extends SanityDocument {
   title: string;
   description?: string;
   dictamenObject?: string;
+  counterpartyName?: string | null;
+  counterpartyTaxId?: string | null;
+  dictamenApprovedAt?: string | null;
+  dictamenAnnexUrl?: string | null;
   client?: { _ref: string; _type: 'reference' };
   commercial?: { _ref: string; _type: 'reference' };
   technicalAnalyst?: { _ref: string; _type: 'reference' };
@@ -335,6 +357,10 @@ export interface CaseExpanded {
   title: string;
   description?: string;
   dictamenObject?: string;
+  counterpartyName?: string | null;
+  counterpartyTaxId?: string | null;
+  dictamenApprovedAt?: string | null;
+  dictamenAnnexUrl?: string | null;
   discipline: CaseDiscipline;
   status: CaseStatus;
   statusChangedByRole?: string;
@@ -583,6 +609,7 @@ export interface CaseDocument {
   fileUrl?: string;
   downloadUrl?: string;
   viewUrl?: string;
+  milestoneId?: string | null;
 }
 
 export interface DocumentUploadLinkStatus {
@@ -733,6 +760,9 @@ export const EXPERT_CATEGORY_TO_DISCIPLINES: Record<ExpertCategory, CaseDiscipli
 };
 
 export interface Expert {
+  /** Marca del perito: PERITUS si se registró por peritus.com.co, CNP si lo creó el equipo en el CRM (informativo). */
+  brand?: 'CNP' | 'Peritus';
+  isStaff?: boolean;
   _id: string;
   _createdAt: string;
   _updatedAt: string;
@@ -1312,7 +1342,8 @@ export const ROLE_CASE_TABS: Record<string, string[]> = {
   admin: ['summary', 'timeline'],
   comercial_juridico: ['summary', 'documents', 'committee', 'quotes', 'work-plan', 'deliverables', 'timeline'],
   junta: ['summary', 'documents', 'committee', 'payments', 'timeline'],
-  perito_interno: ['summary', 'documents', 'work-plan', 'deliverables', 'timeline'],
+  administrativo: ['summary', 'payments', 'timeline'],
+  auditor: ['summary', 'documents', 'work-plan', 'deliverables', 'timeline'],
   perito: ['summary', 'documents', 'work-plan', 'deliverables', 'timeline'],
   cliente: ['summary', 'documents', 'quotes', 'deliverables', 'payments', 'messages', 'timeline'],
   abogado: ['summary', 'documents', 'deliverables', 'timeline'],

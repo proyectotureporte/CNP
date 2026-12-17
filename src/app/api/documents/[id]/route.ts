@@ -27,8 +27,8 @@ export async function GET(
     if (!doc) {
       return NextResponse.json({ success: false, error: 'Documento no encontrado' }, { status: 404 });
     }
-    const isExpert = access.actor.role === 'perito' || access.actor.role === 'perito_interno';
-    if (!access.actor.allRoles && !['comercial_juridico', 'junta', 'perito_interno', 'perito', 'cliente', 'abogado'].includes(access.actor.role)) {
+    const isExpert = access.actor.role === 'perito';
+    if (!access.actor.allRoles && !['comercial_juridico', 'junta', 'perito', 'cliente', 'abogado'].includes(access.actor.role)) {
       return NextResponse.json({ success: false, error: 'Documento no encontrado' }, { status: 404 });
     }
     if (isExpert && doc.category === 'comprobantes_pago') {

@@ -46,9 +46,10 @@ export async function POST(
     if (!existing.totalPrice || existing.totalPrice <= 0) missing.push('precio total');
     if (!existing.finalValue || existing.finalValue <= 0) missing.push('valor final');
     if (!existing.validUntil) missing.push('fecha de validez (válida hasta)');
-    if (!existing.firstPaymentDate) missing.push('fecha del primer pago');
-    if (!existing.secondPaymentDate) missing.push('fecha del segundo pago');
-    if (!existing.lastPaymentDate) missing.push('fecha del tercer pago');
+    const legacyThree = Boolean(existing.secondPaymentDate);
+    if (!existing.firstPaymentDate) missing.push(legacyThree ? 'fecha del primer pago' : 'fecha del pago de entrada');
+    // Las cotizaciones históricas (50/25/25) llevan segunda fecha; las nuevas (50/50) solo entrada y saldo.
+    if (!existing.lastPaymentDate) missing.push(legacyThree ? 'fecha del tercer pago' : 'fecha del pago del saldo');
     if (!body.channel) missing.push('canal de envío');
     if (missing.length > 0) {
       return NextResponse.json(

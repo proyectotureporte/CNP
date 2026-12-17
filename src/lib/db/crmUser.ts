@@ -28,10 +28,11 @@ function normalizedUsers(users: CrmUser[]): CrmUser[] {
 
 const STORED_ROLE_ALIASES: Record<UserRole, string[]> = {
   admin: ['admin'],
-  comercial_juridico: ['comercial_juridico', 'juridico', 'administrativo', 'mercadeo', 'postventa'],
+  administrativo: ['administrativo'],
+  comercial_juridico: ['comercial_juridico', 'juridico', 'mercadeo', 'postventa'],
   junta: ['junta'],
-  perito_interno: ['perito_interno', 'financiero', 'tecnico'],
-  perito: ['perito'],
+  auditor: ['auditor'],
+  perito: ['perito', 'perito_interno', 'financiero', 'tecnico'],
   cliente: ['cliente'],
   abogado: ['abogado'],
 };
@@ -117,7 +118,7 @@ export async function countUsersByRole(role: UserRole): Promise<number> {
 
 export async function listAdminUserIds(): Promise<string[]> {
   const rows = await query<{ id: string }>(
-    `SELECT id FROM crm_user WHERE role = 'admin' AND active = TRUE`,
+    `SELECT id FROM crm_user WHERE role::text IN ('admin','administrativo') AND active = TRUE`,
   );
   return rows.map((r) => r.id);
 }
@@ -179,6 +180,11 @@ export async function setUserPassword(id: string, passwordHash: string, mustChan
   await query(
     'UPDATE crm_user SET password_hash = $1, must_change_password = $2 WHERE id = $3',
     [passwordHash, mustChange, id],
+  );
+  // Un perito registrado por PERITUS tiene una sola contraseña: la misma en el CRM y en su portal.
+  await query(
+    `UPDATE registro_peritus SET contrasena_hash = $1 WHERE user_id = $2`,
+    [passwordHash, id],
   );
 }
 

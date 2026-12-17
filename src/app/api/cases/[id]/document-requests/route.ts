@@ -12,7 +12,7 @@ export async function GET(
   const { id } = await params;
   const access = await requireCaseAccess(request, id);
   if (access.response) return access.response;
-  if (!access.actor.allRoles && !['comercial_juridico', 'perito_interno', 'perito'].includes(access.actor.role)) {
+  if (!access.actor.allRoles && !['comercial_juridico', 'perito'].includes(access.actor.role)) {
     return NextResponse.json({ success: false, error: 'Acceso denegado' }, { status: 403 });
   }
   const data = await documentRequest.listDocumentRequests(id);
@@ -27,7 +27,7 @@ export async function POST(
     const { id } = await params;
     const access = await requireCaseAccess(request, id);
     if (access.response) return access.response;
-    if (!access.actor.allRoles && !['perito_interno', 'perito'].includes(access.actor.role)) {
+    if (!access.actor.allRoles && !['perito'].includes(access.actor.role)) {
       return NextResponse.json({ success: false, error: 'Solo el perito puede solicitar documentación por esta acción' }, { status: 403 });
     }
     if (!access.row.assignedJuridicoId) {

@@ -44,7 +44,7 @@ export async function GET(
     const { id } = await params;
     const access = await requireCaseAccess(request, id);
     if (access.response) return access.response;
-    if (!access.actor.allRoles && !['comercial_juridico', 'perito_interno', 'perito', 'cliente', 'abogado'].includes(access.actor.role)) {
+    if (!access.actor.allRoles && !['comercial_juridico', 'perito', 'cliente', 'abogado'].includes(access.actor.role)) {
       return NextResponse.json({ success: false, error: 'Acceso denegado' }, { status: 403 });
     }
 
@@ -71,7 +71,7 @@ export async function POST(
     const { id } = await params;
     const access = await requireCaseAccess(request, id);
     if (access.response) return access.response;
-    if (!access.actor.allRoles && !['perito', 'perito_interno'].includes(access.actor.role)) {
+    if (!access.actor.allRoles && !['perito'].includes(access.actor.role)) {
       return NextResponse.json({ success: false, error: 'Solo el perito asignado puede cargar el dictamen' }, { status: 403 });
     }
 

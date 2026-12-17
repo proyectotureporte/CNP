@@ -1,3 +1,4 @@
+import { buildPaymentPlan } from '@/lib/quotes/paymentPlan';
 import { NextRequest, NextResponse } from 'next/server';
 import { cases, quote } from '@/lib/db';
 import { guardRole } from '@/lib/auth/guard';
@@ -57,7 +58,6 @@ export async function POST(
     const notes = (formData.get('notes') as string) || '';
     const quoteFile = formData.get('quoteDocument') as File | null;
     const firstPaymentDate = (formData.get('firstPaymentDate') as string) || null;
-    const secondPaymentDate = (formData.get('secondPaymentDate') as string) || null;
     const lastPaymentDate = (formData.get('lastPaymentDate') as string) || null;
     const customSplit = false;
     const firstPaymentPercentage = 50;
@@ -90,9 +90,6 @@ export async function POST(
     }
 
     const createdById = userId && userId !== 'admin' ? userId : null;
-    const payment1Amount = Math.round(finalValue * 0.50);
-    const payment2Amount = Math.round(finalValue * 0.25);
-    const payment3Amount = finalValue - payment1Amount - payment2Amount;
 
     const created = await quote.createQuoteWithPaymentPlan({
       caseId: id,
@@ -104,7 +101,7 @@ export async function POST(
       notes,
       validUntil,
       firstPaymentDate,
-      secondPaymentDate,
+      secondPaymentDate: null,
       lastPaymentDate,
       customSplit,
       firstPaymentPercentage,
@@ -115,11 +112,7 @@ export async function POST(
       fileName: asset?.originalFilename,
       mimeType: asset?.mimeType,
       fileSize: asset?.size,
-    }, [
-      { paymentNumber: 1, amount: payment1Amount, percentage: 50, dueDate: firstPaymentDate, createdById },
-      { paymentNumber: 2, amount: payment2Amount, percentage: 25, dueDate: secondPaymentDate, createdById },
-      { paymentNumber: 3, amount: payment3Amount, percentage: 25, dueDate: lastPaymentDate, createdById },
-    ], asset && quoteFile ? {
+    }, buildPaymentPlan(finalValue, { firstPaymentDate, lastPaymentDate }, createdById), asset && quoteFile ? {
       fileUrl: asset.url,
       fileAssetId: asset.assetId,
       fileName: quoteFile.name,

@@ -83,7 +83,7 @@ export default function DocumentList({ caseId, userRole = "admin", allRoles = fa
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const canManageChecklist = allRoles || userRole === "comercial_juridico";
-  const isExpert = userRole === "perito" || userRole === "perito_interno";
+  const isExpert = userRole === "perito";
   const canViewDocumentRequests = isExpert || canManageChecklist;
 
   const fetchDocuments = useCallback(async () => {

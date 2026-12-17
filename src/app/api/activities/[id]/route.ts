@@ -22,7 +22,7 @@ export async function PUT(
     const userName = access.actor.displayName;
     const body = await request.json();
 
-    const isExpert = ['perito', 'perito_interno'].includes(access.actor.role);
+    const isExpert = ['perito'].includes(access.actor.role);
     if (isExpert) {
       const changesStructure = ['title', 'description', 'dueDate', 'assignedTo']
         .some((field) => body[field] !== undefined);
@@ -71,7 +71,7 @@ export async function PUT(
     if (body.assignedTo !== undefined) {
       if (!isExpert && body.assignedTo) {
         const assignee = await crmUser.getUserById(body.assignedTo);
-        if (!assignee || !['perito', 'perito_interno'].includes(assignee.role)) {
+        if (!assignee || !['perito'].includes(assignee.role)) {
           return NextResponse.json({ success: false, error: 'La actividad solo puede asignarse a un perito' }, { status: 400 });
         }
       }
@@ -116,7 +116,7 @@ export async function DELETE(
     const access = await requireCaseAccess(request, context.caseId);
     if (access.response) return access.response;
     if (!canEditWorkPlan(access.actor.role, access.actor.allRoles)) return NextResponse.json({ success: false, error: 'Acceso denegado' }, { status: 403 });
-    if (['perito', 'perito_interno'].includes(access.actor.role) && !['borrador', 'rechazado'].includes(context.workPlanStatus || '')) {
+    if (['perito'].includes(access.actor.role) && !['borrador', 'rechazado'].includes(context.workPlanStatus || '')) {
       return NextResponse.json(
         { success: false, error: 'Solo puedes eliminar actividades mientras el plan esté en borrador o devuelto' },
         { status: 409 },

@@ -43,7 +43,7 @@ export default function AdminUsersPage() {
       const res = await fetch("/api/admin/users");
 
       if (res.status === 401) {
-        router.push("/admin/login");
+        router.push("/login");
         return;
       }
 

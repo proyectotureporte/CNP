@@ -12,7 +12,7 @@ const LIST_SELECT = `
   e.professional_card AS "professionalCard", e.city, e.region, e.base_fee AS "baseFee",
   e.fee_currency AS "feeCurrency", e.availability, e.rating, e.total_cases AS "totalCases",
   e.completed_cases AS "completedCases", e.validation_status AS "validationStatus",
-  e.validation_notes AS "validationNotes", e.tax_id AS "taxId",
+  e.validation_notes AS "validationNotes", e.tax_id AS "taxId", e.brand::text AS "brand", e.is_staff AS "isStaff",
   coalesce(ac.case_count, 0) AS "associatedCasesCount",
   ac.sole_case_id AS "soleAssociatedCaseId",
   ${userObj} AS "user",
@@ -143,11 +143,12 @@ export async function listAvailableExpertsForDiscipline(discipline: string): Pro
      FROM expert e LEFT JOIN crm_user u ON u.id = e.user_id
      WHERE e.validation_status = 'activado' AND e.availability = 'disponible'
        AND u.active = TRUE AND u.role::text = 'perito'
-       AND nullif(trim(e.bank_name), '') IS NOT NULL
-       AND e.bank_account_type IS NOT NULL
-       AND nullif(trim(e.bank_account_number), '') IS NOT NULL
-       AND nullif(trim(e.bank_account_holder), '') IS NOT NULL
-       AND nullif(trim(e.bank_holder_document), '') IS NOT NULL
+       -- Perito de planta (is_staff): sin cuenta de pago por dictamen; el resto la exige (G-01)
+       AND (e.is_staff OR (nullif(trim(e.bank_name), '') IS NOT NULL
+         AND e.bank_account_type IS NOT NULL
+         AND nullif(trim(e.bank_account_number), '') IS NOT NULL
+         AND nullif(trim(e.bank_account_holder), '') IS NOT NULL
+         AND nullif(trim(e.bank_holder_document), '') IS NOT NULL))
        AND $1 = ANY(e.disciplines)
      ORDER BY e.rating DESC`,
     [discipline],
@@ -166,11 +167,12 @@ export async function listAvailableExperts(): Promise<Expert[]> {
      FROM expert e LEFT JOIN crm_user u ON u.id = e.user_id
      WHERE e.validation_status = 'activado' AND e.availability = 'disponible'
        AND u.active = TRUE AND u.role::text = 'perito'
-       AND nullif(trim(e.bank_name), '') IS NOT NULL
-       AND e.bank_account_type IS NOT NULL
-       AND nullif(trim(e.bank_account_number), '') IS NOT NULL
-       AND nullif(trim(e.bank_account_holder), '') IS NOT NULL
-       AND nullif(trim(e.bank_holder_document), '') IS NOT NULL
+       -- Perito de planta (is_staff): sin cuenta de pago por dictamen; el resto la exige (G-01)
+       AND (e.is_staff OR (nullif(trim(e.bank_name), '') IS NOT NULL
+         AND e.bank_account_type IS NOT NULL
+         AND nullif(trim(e.bank_account_number), '') IS NOT NULL
+         AND nullif(trim(e.bank_account_holder), '') IS NOT NULL
+         AND nullif(trim(e.bank_holder_document), '') IS NOT NULL))
      ORDER BY e.rating DESC`,
   );
 }
@@ -187,11 +189,12 @@ export async function isAssignableExpert(userId: string): Promise<boolean> {
          AND u.role::text = 'perito'
          AND e.validation_status = 'activado'
          AND e.availability = 'disponible'
-         AND nullif(trim(e.bank_name), '') IS NOT NULL
-         AND e.bank_account_type IS NOT NULL
-         AND nullif(trim(e.bank_account_number), '') IS NOT NULL
-         AND nullif(trim(e.bank_account_holder), '') IS NOT NULL
-         AND nullif(trim(e.bank_holder_document), '') IS NOT NULL
+         -- Perito de planta (is_staff): sin cuenta de pago por dictamen; el resto la exige (G-01)
+         AND (e.is_staff OR (nullif(trim(e.bank_name), '') IS NOT NULL
+           AND e.bank_account_type IS NOT NULL
+           AND nullif(trim(e.bank_account_number), '') IS NOT NULL
+           AND nullif(trim(e.bank_account_holder), '') IS NOT NULL
+           AND nullif(trim(e.bank_holder_document), '') IS NOT NULL))
      ) AS allowed`,
     [userId],
   );
@@ -213,11 +216,12 @@ export async function isAssignableExpertForDiscipline(
          AND u.role::text = 'perito'
          AND e.validation_status = 'activado'
          AND e.availability = 'disponible'
-         AND nullif(trim(e.bank_name), '') IS NOT NULL
-         AND e.bank_account_type IS NOT NULL
-         AND nullif(trim(e.bank_account_number), '') IS NOT NULL
-         AND nullif(trim(e.bank_account_holder), '') IS NOT NULL
-         AND nullif(trim(e.bank_holder_document), '') IS NOT NULL
+         -- Perito de planta (is_staff): sin cuenta de pago por dictamen; el resto la exige (G-01)
+         AND (e.is_staff OR (nullif(trim(e.bank_name), '') IS NOT NULL
+           AND e.bank_account_type IS NOT NULL
+           AND nullif(trim(e.bank_account_number), '') IS NOT NULL
+           AND nullif(trim(e.bank_account_holder), '') IS NOT NULL
+           AND nullif(trim(e.bank_holder_document), '') IS NOT NULL))
          AND $2 = ANY(e.disciplines)
      ) AS allowed`,
     [userId, discipline],
@@ -245,11 +249,11 @@ export async function getExpertAssignmentReadiness(expertId: string): Promise<Ex
        coalesce(u.active, FALSE) AS "userActive",
        u.role::text AS "userRole",
        (
-         nullif(trim(e.bank_name), '') IS NOT NULL
+         e.is_staff OR (nullif(trim(e.bank_name), '') IS NOT NULL
          AND e.bank_account_type IS NOT NULL
          AND nullif(trim(e.bank_account_number), '') IS NOT NULL
          AND nullif(trim(e.bank_account_holder), '') IS NOT NULL
-         AND nullif(trim(e.bank_holder_document), '') IS NOT NULL
+         AND nullif(trim(e.bank_holder_document), '') IS NOT NULL)
        ) AS "bankComplete"
      FROM expert e
      LEFT JOIN crm_user u ON u.id = e.user_id
@@ -462,4 +466,12 @@ export async function clearExpertCv(expertId: string): Promise<void> {
        cv_mime_type = NULL, cv_file_size = NULL WHERE id = $1`,
     [expertId],
   );
+}
+
+/** Peritos de planta de CNP (antes «perito interno»). */
+export async function listStaffUserIds(): Promise<string[]> {
+  const rows = await query<{ userId: string }>(
+    `SELECT user_id AS "userId" FROM expert WHERE is_staff = TRUE AND user_id IS NOT NULL`,
+  );
+  return rows.map((row) => row.userId);
 }

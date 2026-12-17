@@ -13,7 +13,7 @@ const MAX_DESCRIPTION_LENGTH = 5000;
 function sanitizeForClient(event: CaseEvent): CaseEvent {
   const safe = { ...event };
   delete safe.createdBy;
-  if (safe.createdByRole === 'perito' || safe.createdByRole === 'perito_interno') {
+  if (safe.createdByRole === 'perito') {
     safe.createdByName = 'Equipo técnico';
   }
   if (safe.eventType === 'assignment') {

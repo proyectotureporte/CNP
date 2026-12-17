@@ -63,6 +63,8 @@ export default function CaseForm({ initialData, caseId }: CaseFormProps) {
   const [title, setTitle] = useState(initialData?.title || "");
   const [description, setDescription] = useState(initialData?.description || "");
   const [dictamenObject, setDictamenObject] = useState(initialData?.dictamenObject || "");
+  const [counterpartyName, setCounterpartyName] = useState(initialData?.counterpartyName || "");
+  const [counterpartyTaxId, setCounterpartyTaxId] = useState(initialData?.counterpartyTaxId || "");
   const [discipline, setDiscipline] = useState<string>(initialData?.discipline || "otro");
   const [complexity, setComplexity] = useState<string>(initialData?.complexity || "media");
   const [priority, setPriority] = useState<string>(initialData?.priority || "normal");
@@ -127,6 +129,8 @@ export default function CaseForm({ initialData, caseId }: CaseFormProps) {
         title,
         description,
         dictamenObject,
+        counterpartyName,
+        counterpartyTaxId,
         discipline,
         complexity,
         priority,
@@ -341,6 +345,17 @@ export default function CaseForm({ initialData, caseId }: CaseFormProps) {
               placeholder="Defina con precisión qué debe analizar, verificar o concluir el dictamen..."
               rows={4}
             />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="counterpartyName">Contraparte del proceso</Label>
+              <Input id="counterpartyName" value={counterpartyName} onChange={(e) => setCounterpartyName(e.target.value)} placeholder="Nombre de la contraparte (para el control de conflicto de intereses)" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="counterpartyTaxId">NIT o documento de la contraparte</Label>
+              <Input id="counterpartyTaxId" value={counterpartyTaxId} onChange={(e) => setCounterpartyTaxId(e.target.value)} placeholder="Opcional" />
+            </div>
           </div>
 
           {/* ── Sección: Clasificación del caso ── */}

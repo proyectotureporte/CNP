@@ -49,6 +49,8 @@ export default function QuoteForm({ caseId, initialData, onSuccess }: QuoteFormP
   const [quotedBusinessDays, setQuotedBusinessDays] = useState(
     initialData?.quotedBusinessDays ? String(initialData.quotedBusinessDays) : "15"
   );
+  // Esquema 50/50 (entrada + saldo) para cotizaciones nuevas; un borrador histórico conserva sus tres cuotas.
+  const legacyThree = Boolean(initialData?.secondPaymentDate);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -58,11 +60,11 @@ export default function QuoteForm({ caseId, initialData, onSuccess }: QuoteFormP
     const discountValue = price * discount / 100;
     const finalValue = price - discountValue;
     const payment1 = Math.round(finalValue * 0.5);
-    const payment2 = Math.round(finalValue * 0.25);
-    const payment3 = finalValue - payment1 - payment2;
+    const payment2 = legacyThree ? Math.round(finalValue * 0.25) : finalValue - payment1;
+    const payment3 = legacyThree ? finalValue - payment1 - payment2 : 0;
 
     return { discountValue, finalValue, payment1, payment2, payment3 };
-  }, [totalPrice, discountPercentage]);
+  }, [totalPrice, discountPercentage, legacyThree]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -87,7 +89,7 @@ export default function QuoteForm({ caseId, initialData, onSuccess }: QuoteFormP
       if (validUntil) fd.append("validUntil", new Date(validUntil).toISOString());
       if (quoteFile) fd.append("quoteDocument", quoteFile);
       if (firstPaymentDate) fd.append("firstPaymentDate", new Date(firstPaymentDate).toISOString());
-      if (secondPaymentDate) fd.append("secondPaymentDate", new Date(secondPaymentDate).toISOString());
+      if (legacyThree && secondPaymentDate) fd.append("secondPaymentDate", new Date(secondPaymentDate).toISOString());
       if (lastPaymentDate) fd.append("lastPaymentDate", new Date(lastPaymentDate).toISOString());
       fd.append("customSplit", "false");
       fd.append("firstPaymentPercentage", "50");
@@ -220,9 +222,9 @@ export default function QuoteForm({ caseId, initialData, onSuccess }: QuoteFormP
 
             <Separator />
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className={`grid grid-cols-1 gap-4 ${legacyThree ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
               <div className="space-y-2">
-                <Label htmlFor="firstPaymentDate">Fecha Primer Pago</Label>
+                <Label htmlFor="firstPaymentDate">{legacyThree ? "Fecha Primer Pago" : "Fecha pago de entrada (50%)"}</Label>
                 <Input
                   id="firstPaymentDate"
                   type="date"
@@ -230,17 +232,19 @@ export default function QuoteForm({ caseId, initialData, onSuccess }: QuoteFormP
                   onChange={(e) => setFirstPaymentDate(e.target.value)}
                 />
               </div>
+              {legacyThree && (
+                <div className="space-y-2">
+                  <Label htmlFor="secondPaymentDate">Fecha Segundo Pago</Label>
+                  <Input
+                    id="secondPaymentDate"
+                    type="date"
+                    value={secondPaymentDate}
+                    onChange={(e) => setSecondPaymentDate(e.target.value)}
+                  />
+                </div>
+              )}
               <div className="space-y-2">
-                <Label htmlFor="secondPaymentDate">Fecha Segundo Pago</Label>
-                <Input
-                  id="secondPaymentDate"
-                  type="date"
-                  value={secondPaymentDate}
-                  onChange={(e) => setSecondPaymentDate(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lastPaymentDate">Fecha Tercer Pago</Label>
+                <Label htmlFor="lastPaymentDate">{legacyThree ? "Fecha Tercer Pago" : "Fecha pago del saldo (50%)"}</Label>
                 <Input
                   id="lastPaymentDate"
                   type="date"
@@ -251,7 +255,9 @@ export default function QuoteForm({ caseId, initialData, onSuccess }: QuoteFormP
             </div>
 
             <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-              Esquema CNP automático: 50% en la primera cuota, 25% en la segunda y 25% en la tercera.
+              {legacyThree
+                ? "Esquema histórico de esta cotización: 50% en la primera cuota, 25% en la segunda y 25% en la tercera."
+                : "Esquema CNP: 50% de entrada al aprobar la propuesta y 50% de saldo contra la entrega del dictamen."}
             </p>
           </CardContent>
         </Card>
@@ -290,7 +296,7 @@ export default function QuoteForm({ caseId, initialData, onSuccess }: QuoteFormP
               <div className="rounded-lg bg-background/60 p-3 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">
-                    Primer pago (50%)
+                    {legacyThree ? "Primer pago (50%)" : "Pago de entrada (50%)"}
                   </span>
                   <span className="font-medium">{formatCurrency(calculated.payment1)}</span>
                 </div>
@@ -303,27 +309,29 @@ export default function QuoteForm({ caseId, initialData, onSuccess }: QuoteFormP
               <div className="rounded-lg bg-background/60 p-3 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">
-                    Segundo pago (25%)
+                    {legacyThree ? "Segundo pago (25%)" : "Pago del saldo (50%)"}
                   </span>
                   <span className="font-medium">{formatCurrency(calculated.payment2)}</span>
                 </div>
-                {secondPaymentDate && (
+                {(legacyThree ? secondPaymentDate : lastPaymentDate) && (
                   <p className="text-xs text-muted-foreground ml-4">
-                    Vence: {new Date(secondPaymentDate).toLocaleDateString("es-CO")}
+                    Vence: {new Date(legacyThree ? secondPaymentDate : lastPaymentDate).toLocaleDateString("es-CO")}
                   </p>
                 )}
               </div>
-              <div className="rounded-lg bg-background/60 p-3 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Tercer pago (25%)</span>
-                  <span className="font-medium">{formatCurrency(calculated.payment3)}</span>
+              {legacyThree && (
+                <div className="rounded-lg bg-background/60 p-3 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Tercer pago (25%)</span>
+                    <span className="font-medium">{formatCurrency(calculated.payment3)}</span>
+                  </div>
+                  {lastPaymentDate && (
+                    <p className="text-xs text-muted-foreground ml-4">
+                      Vence: {new Date(lastPaymentDate).toLocaleDateString("es-CO")}
+                    </p>
+                  )}
                 </div>
-                {lastPaymentDate && (
-                  <p className="text-xs text-muted-foreground ml-4">
-                    Vence: {new Date(lastPaymentDate).toLocaleDateString("es-CO")}
-                  </p>
-                )}
-              </div>
+              )}
             </div>
           </CardContent>
         </Card>

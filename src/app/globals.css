@@ -704,3 +704,10 @@ section[id] {
     transition: none !important;
   }
 }
+
+/* Paneles V2 (prototipo CNP | PERITUS): sombra de tarjeta y tipografía mono de los números. */
+.card-shadow { box-shadow: 0 1px 4px rgba(15,25,35,0.06), 0 0 0 1px rgba(15,25,35,0.04); }
+.card-shadow-md { box-shadow: 0 2px 8px rgba(15,25,35,0.08), 0 0 0 1px rgba(15,25,35,0.04); }
+.font-mono-cnp { font-family: var(--font-dm-mono, 'DM Mono', ui-monospace, monospace); letter-spacing: 0.01em; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

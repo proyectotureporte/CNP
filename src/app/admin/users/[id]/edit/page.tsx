@@ -25,7 +25,7 @@ export default function AdminEditUserPage() {
       try {
         const response = await fetch(`/api/admin/users/${id}`);
         if (response.status === 401) {
-          router.push("/admin/login");
+          router.push("/login");
           return;
         }
         const payload = await response.json();

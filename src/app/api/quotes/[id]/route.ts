@@ -1,3 +1,4 @@
+import { buildPaymentPlan } from '@/lib/quotes/paymentPlan';
 import { NextRequest, NextResponse } from 'next/server';
 import { quote } from '@/lib/db';
 import { guardRole } from '@/lib/auth/guard';
@@ -172,24 +173,19 @@ export async function PUT(
       asset = await uploadFile(buffer, quoteFile.name, quoteFile.type);
     }
 
-    const payment1Amount = Math.round(finalValue * 0.50);
-    const payment2Amount = Math.round(finalValue * 0.25);
-    const payment3Amount = finalValue - payment1Amount - payment2Amount;
+    // Un borrador histórico (con segunda fecha) conserva sus tres cuotas; los nuevos son 50/50.
+    const legacyThree = Boolean(existing.secondPaymentDate);
     const createdById = request.headers.get('x-user-id') === 'admin' ? null : request.headers.get('x-user-id');
     const updated = await quote.updateQuoteWithPaymentPlan(id, {
       totalPrice, discountPercentage, finalValue, notes,
-      validUntil, firstPaymentDate, secondPaymentDate, lastPaymentDate,
+      validUntil, firstPaymentDate, secondPaymentDate: legacyThree ? secondPaymentDate : null, lastPaymentDate,
       customSplit, firstPaymentPercentage, quotedBusinessDays,
       fileUrl: asset?.url,
       fileAssetId: asset?.assetId,
       fileName: asset?.originalFilename,
       mimeType: asset?.mimeType,
       fileSize: asset?.size,
-    }, caseId, [
-      { paymentNumber: 1, amount: payment1Amount, percentage: 50, dueDate: firstPaymentDate, createdById },
-      { paymentNumber: 2, amount: payment2Amount, percentage: 25, dueDate: secondPaymentDate, createdById },
-      { paymentNumber: 3, amount: payment3Amount, percentage: 25, dueDate: lastPaymentDate, createdById },
-    ]);
+    }, caseId, buildPaymentPlan(finalValue, { firstPaymentDate, secondPaymentDate: legacyThree ? secondPaymentDate : null, lastPaymentDate }, createdById, legacyThree));
 
     triggerEvent('quote:updated', { id });
 

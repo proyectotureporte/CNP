@@ -24,7 +24,7 @@ for (const mal of ['/crm', '/crm/clients', '/crm/clients/a/edit', '/crm/clients/
 assert(TOKEN_RE.test('mcpl_' + 'A'.repeat(43)) && !TOKEN_RE.test('mcpl_' + 'A'.repeat(42)) && !TOKEN_RE.test('mcpi_' + 'A'.repeat(43)) && !TOKEN_RE.test('mcpl_' + 'A'.repeat(43) + '\n'), 'formato del token');
 assert(hashDeToken('x').length === 32 && hashDeToken('x').equals(hashDeToken('x')) && !hashDeToken('x').equals(hashDeToken('y')), 'huella SHA-256 de 32 bytes');
 // --- roles ---
-assert(rolPuedeUsarEnlace('admin') && rolPuedeUsarEnlace('comercial_juridico') && rolPuedeUsarEnlace('junta') && rolPuedeUsarEnlace('perito_interno'), 'el personal interno puede usar el enlace');
+assert(rolPuedeUsarEnlace('admin') && rolPuedeUsarEnlace('comercial_juridico') && rolPuedeUsarEnlace('junta') && rolPuedeUsarEnlace('administrativo') && rolPuedeUsarEnlace('auditor'), 'el personal interno puede usar el enlace');
 assert(!rolPuedeUsarEnlace('cliente') && !rolPuedeUsarEnlace('perito') && !rolPuedeUsarEnlace(null), 'cliente del portal y perito externo no entran por el enlace');
 assert(SESION_SEG === 1800, 'la sesión dura 30 minutos');
 // --- ip, origen, límite ---

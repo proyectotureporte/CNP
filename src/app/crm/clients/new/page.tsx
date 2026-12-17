@@ -142,7 +142,7 @@ export default function CrmNewClientPage() {
                 <button
                   onClick={() => {
                     navigator.clipboard.writeText(
-                      `Portal: ${window.location.origin}/portal/login\nEmail: ${portalCredentials.email}\nContrasena: ${portalCredentials.password}`
+                      `Portal: ${window.location.origin}/login\nEmail: ${portalCredentials.email}\nContrasena: ${portalCredentials.password}`
                     );
                   }}
                   className="flex-1 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"

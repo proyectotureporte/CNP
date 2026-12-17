@@ -28,6 +28,7 @@ interface ExpertOption {
   displayName: string;
   specialization?: string;
   city?: string;
+  brand?: 'PERITUS' | 'CNP';
 }
 
 interface AssignmentOptions {
@@ -124,7 +125,7 @@ export function CaseQuickAssignmentDialog({
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              role: expertType === "external" ? "assignedExpert" : "assignedFinanciero",
+              role: "assignedExpert",
               userId: selectedId,
             }),
           })
@@ -153,7 +154,7 @@ export function CaseQuickAssignmentDialog({
     ? caseItem?.assignedExpert?.displayName || caseItem?.assignedFinanciero?.displayName
     : caseItem?.client?.name;
   const emptyLabel = mode === "expert"
-    ? `No hay peritos ${expertType === "internal" ? "internos" : "externos habilitados"} disponibles para este caso.`
+    ? `No hay peritos ${expertType === "internal" ? "de planta" : "registrados"} disponibles para este caso.`
     : "No hay clientes que coincidan con la búsqueda.";
 
   return (
@@ -184,8 +185,8 @@ export function CaseQuickAssignmentDialog({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="internal">Perito interno</SelectItem>
-              <SelectItem value="external">Perito externo</SelectItem>
+              <SelectItem value="internal">Peritos de planta CNP</SelectItem>
+              <SelectItem value="external">Peritos registrados (CNP y PERITUS)</SelectItem>
             </SelectContent>
           </Select>
         )}
@@ -238,7 +239,14 @@ export function CaseQuickAssignmentDialog({
                         : "border-border/70 bg-white hover:border-[#2969b0]/35 hover:bg-muted/30"
                     }`}
                   >
-                    <span className="block truncate text-sm font-semibold text-foreground">{title}</span>
+                    <span className="flex items-center gap-2 truncate text-sm font-semibold text-foreground">
+                      {title}
+                      {mode === "expert" && (option as ExpertOption).brand && (
+                        <span className="rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-muted-foreground">
+                          {(option as ExpertOption).brand}
+                        </span>
+                      )}
+                    </span>
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">{detail || "Sin información adicional"}</span>
                   </button>
                 );

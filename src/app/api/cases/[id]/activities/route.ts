@@ -17,7 +17,7 @@ export async function GET(
     const { id } = await params;
     const access = await requireCaseAccess(request, id);
     if (access.response) return access.response;
-    if (!access.actor.allRoles && !['comercial_juridico', 'perito_interno', 'perito'].includes(access.actor.role)) {
+    if (!access.actor.allRoles && !['comercial_juridico', 'perito'].includes(access.actor.role)) {
       return NextResponse.json({ success: false, error: 'Acceso denegado' }, { status: 403 });
     }
     const [activities, counts] = await Promise.all([
@@ -58,7 +58,7 @@ export async function POST(
     }
 
     const currentPlan = await workPlan.getCaseWorkPlan(id);
-    const isExpert = ['perito', 'perito_interno'].includes(access.actor.role);
+    const isExpert = ['perito'].includes(access.actor.role);
     if (isExpert
       && (!currentPlan || !['borrador', 'rechazado'].includes(currentPlan.status))) {
       return NextResponse.json(
@@ -72,7 +72,7 @@ export async function POST(
       : (body.assignedTo || null);
     if (assignedToId && !isExpert) {
       const assignee = await crmUser.getUserById(assignedToId);
-      if (!assignee || !['perito', 'perito_interno'].includes(assignee.role)) {
+      if (!assignee || !['perito'].includes(assignee.role)) {
         return NextResponse.json({ success: false, error: 'La actividad solo puede asignarse a un perito' }, { status: 400 });
       }
     }

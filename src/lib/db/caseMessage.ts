@@ -97,7 +97,7 @@ export async function listMessageRecipients(
            SELECT 1 FROM case_associated_expert cae
            WHERE cae.case_id = c.id AND cae.user_id = u.id
          )
-       WHERE c.id = $1 AND u.role IN ('perito', 'perito_interno') AND u.active = TRUE`,
+       WHERE c.id = $1 AND u.role IN ('perito') AND u.active = TRUE`,
       [caseId],
     );
   }

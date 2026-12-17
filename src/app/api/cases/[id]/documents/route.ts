@@ -51,12 +51,12 @@ export async function GET(
       return NextResponse.json({ success: true, data: documents });
     }
 
-    if (!access.actor.allRoles && !['comercial_juridico', 'junta', 'perito_interno', 'perito'].includes(access.actor.role)) {
+    if (!access.actor.allRoles && !['comercial_juridico', 'junta', 'perito'].includes(access.actor.role)) {
       return NextResponse.json({ success: false, error: 'Acceso denegado' }, { status: 403 });
     }
 
     const docs = await caseDocument.listCaseDocuments(id, category);
-    const isExpert = access.actor.role === 'perito' || access.actor.role === 'perito_interno';
+    const isExpert = access.actor.role === 'perito';
     const visibleDocs = isExpert
       ? docs.filter((document) => document.category !== 'comprobantes_pago')
       : docs;

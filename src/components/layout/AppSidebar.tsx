@@ -46,7 +46,7 @@ export default function AppSidebar({ userRole, userName, allRoles = false, varia
   async function handleLogout() {
     const type = variant === 'admin' ? 'admin' : 'crm';
     await fetch(`/api/auth/logout?type=${type}`, { method: 'POST' });
-    router.push(variant === 'admin' ? '/admin/login' : userRole === 'perito' ? '/perito/login' : '/crm/login');
+    router.push('/login');
   }
 
   function closeMobileMenu() {

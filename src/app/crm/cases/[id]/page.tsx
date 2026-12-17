@@ -343,7 +343,7 @@ export default function CrmCaseDetailPage({
     ? COMMERCIAL_TRANSITIONS[commercialStatus] || []
     : [];
   const canEditTimeline = canEditCaseTimelineEvent(userRole as Parameters<typeof canEditCaseTimelineEvent>[0], user?.allRoles);
-  const isCaseExpert = userRole === 'perito' || userRole === 'perito_interno';
+  const isCaseExpert = userRole === 'perito';
 
   return (
     <>

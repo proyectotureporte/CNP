@@ -1,3 +1,4 @@
+import { buildPaymentPlan } from '@/lib/quotes/paymentPlan';
 import { NextRequest, NextResponse } from 'next/server';
 import { quote } from '@/lib/db';
 import { guardRole } from '@/lib/auth/guard';
@@ -49,9 +50,8 @@ export async function POST(
     const createdById = userId && userId !== 'admin' ? userId : null;
 
     const finalValue = existing.finalValue ?? 0;
-    const payment1Amount = Math.round(finalValue * 0.50);
-    const payment2Amount = Math.round(finalValue * 0.25);
-    const payment3Amount = finalValue - payment1Amount - payment2Amount;
+    // Una revisión conserva el esquema de la cotización de origen (50/25/25 histórica o 50/50 nueva).
+    const legacyThree = Boolean(existing.secondPaymentDate);
     const created = await quote.createQuoteWithPaymentPlan({
       caseId,
       version,
@@ -69,11 +69,11 @@ export async function POST(
       firstPaymentPercentage: 50,
       quotedBusinessDays: existing.quotedBusinessDays ?? 15,
       createdById,
-    }, [
-      { paymentNumber: 1, amount: payment1Amount, percentage: 50, dueDate: existing.firstPaymentDate ?? null, createdById },
-      { paymentNumber: 2, amount: payment2Amount, percentage: 25, dueDate: existing.secondPaymentDate ?? null, createdById },
-      { paymentNumber: 3, amount: payment3Amount, percentage: 25, dueDate: existing.lastPaymentDate ?? null, createdById },
-    ]);
+    }, buildPaymentPlan(finalValue, {
+      firstPaymentDate: existing.firstPaymentDate ?? null,
+      secondPaymentDate: existing.secondPaymentDate ?? null,
+      lastPaymentDate: existing.lastPaymentDate ?? null,
+    }, createdById, legacyThree));
 
     if (!created) {
       return NextResponse.json({ success: false, error: 'Error creando la nueva versión' }, { status: 500 });

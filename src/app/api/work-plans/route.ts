@@ -6,7 +6,7 @@ import { actorFromRequest } from '@/lib/auth/caseAccess';
 export async function GET(request: NextRequest) {
   try {
     const actor = actorFromRequest(request);
-    const isExpert = actor && ['perito', 'perito_interno'].includes(actor.role);
+    const isExpert = actor && ['perito'].includes(actor.role);
     if (!actor || (!actor.allRoles && !isExpert && !canManageWorkPlanActions(actor.role))) {
       return NextResponse.json({ success: false, error: 'Acceso denegado' }, { status: 403 });
     }

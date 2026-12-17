@@ -13,7 +13,7 @@ import PortalNotificationsBell from '@/components/portal/PortalNotificationsBell
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
-  const content = pathname === '/portal/login' || pathname === '/portal/change-password'
+  const content = pathname === '/login' || pathname === '/portal/change-password'
     ? children
     : <PortalAuthLayout pathname={pathname}>{children}</PortalAuthLayout>;
 
@@ -28,7 +28,7 @@ function PortalAuthLayout({ children, pathname }: { children: React.ReactNode; p
   useEffect(() => {
     if (loading) return;
     if (!user || !isPortalRole(user.role)) {
-      router.replace('/portal/login');
+      router.replace('/login');
     } else if (user.mustChangePassword) {
       router.replace('/portal/change-password');
     }
@@ -65,7 +65,7 @@ function PortalAuthLayout({ children, pathname }: { children: React.ReactNode; p
             <button
               onClick={async () => {
                 await fetch('/api/auth/logout', { method: 'POST' });
-                router.replace('/portal/login');
+                router.replace('/login');
               }}
               className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >

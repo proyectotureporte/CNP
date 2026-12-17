@@ -169,7 +169,7 @@ export default function DashboardStats({ stats, userRole, allRoles = false }: Da
           title="Casos"
           value={caseMetric.total}
           unit={selectedCasePeriod === 'all'
-            ? userRole === 'perito_interno' ? 'casos asignados' : 'casos en el sistema'
+            ? userRole === 'perito' ? 'casos asignados' : 'casos en el sistema'
             : `creados en ${periodOptions.find((option) => option.value === selectedCasePeriod)?.label.toLowerCase()}`}
           data={caseMetric.data}
           href={casesHref}

@@ -17,7 +17,7 @@ export default function CrmLayout({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const content = pathname === '/crm/login' || pathname === '/crm/mensajes'
+  const content = pathname === '/login' || pathname === '/crm/mensajes'
     ? children
     : <AppLayout variant="crm">{children}</AppLayout>;
 

@@ -159,7 +159,7 @@ export default function AdminSidebar({ active }: AdminSidebarProps) {
     setLoggingOut(true);
     try {
       await fetch('/api/auth/logout?type=admin', { method: 'POST' });
-      router.push('/admin/login');
+      router.push('/login');
     } catch {
       setLoggingOut(false);
     }

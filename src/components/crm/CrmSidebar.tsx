@@ -139,7 +139,7 @@ export default function CrmSidebar({ active, userName }: CrmSidebarProps) {
     setLoggingOut(true);
     try {
       await fetch('/api/auth/logout?type=crm', { method: 'POST' });
-      router.push('/crm/login');
+      router.push('/login');
     } catch {
       setLoggingOut(false);
     }
