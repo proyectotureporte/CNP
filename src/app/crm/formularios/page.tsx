@@ -37,6 +37,7 @@ const ORIGEN_LABELS: Record<string, string> = {
   empresas: "Empresas",
   jueces:   "Jueces",
   masterclass: "Masterclass",
+  cotizacion_peritus: "Cotización PERITUS",
 };
 
 function formatDate(d: string) {

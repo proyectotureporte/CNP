@@ -3,6 +3,7 @@ import { whatsappLead, crmClient, crmUser } from '@/lib/db';
 import { guardRole } from '@/lib/auth/guard';
 import { canCreateClient } from '@/lib/auth/permissions';
 import { hashPassword } from '@/lib/auth/passwords';
+import { tempPassword } from '@/lib/auth/tempPassword';
 import { sendCredentialsEmail } from '@/lib/email';
 import { triggerEvent } from '@/lib/realtime/server';
 
@@ -68,7 +69,7 @@ export async function POST(
     // Auto-create portal user if email provided
     let portalPassword: string | undefined;
     if (clientEmail) {
-      portalPassword = `CNP${newClient._id.slice(-4)}`;
+      portalPassword = tempPassword();
       const passwordHash = await hashPassword(portalPassword);
 
       if (existingPortalUser) {
@@ -107,7 +108,6 @@ export async function POST(
       success: true,
       data: {
         client: newClient,
-        portalPassword: portalPassword || null,
         leadDocuments: lead.documents || [],
       },
     }, { status: 201 });

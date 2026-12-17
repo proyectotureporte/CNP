@@ -4,6 +4,7 @@ import { guardRole } from '@/lib/auth/guard';
 import { canCreateClient } from '@/lib/auth/permissions';
 import { verifyToken } from '@/lib/auth/jwt';
 import { hashPassword } from '@/lib/auth/passwords';
+import { tempPassword } from '@/lib/auth/tempPassword';
 import { sendCredentialsEmail } from '@/lib/email';
 import { triggerEvent } from '@/lib/realtime/server';
 import { actorFromRequest } from '@/lib/auth/caseAccess';
@@ -116,7 +117,7 @@ export async function POST(request: NextRequest) {
     // Auto-create portal user for the client if email is provided
     let portalPassword: string | undefined;
     if (normalizedEmail) {
-      portalPassword = `CNP${newClient._id.slice(-4)}`;
+      portalPassword = tempPassword();
       const passwordHash = await hashPassword(portalPassword);
 
       if (existingPortalUser) {
@@ -150,7 +151,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       data: newClient,
-      portalPassword: portalPassword || null,
     }, { status: 201 });
   } catch (err) {
     console.error('[clients] POST error:', err);

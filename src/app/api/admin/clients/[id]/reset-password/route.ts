@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { queryOne, crmUser } from '@/lib/db';
 import { hashPassword } from '@/lib/auth/passwords';
+import { tempPassword } from '@/lib/auth/tempPassword';
 import { sendCredentialsEmail } from '@/lib/email';
 
 export async function POST(
@@ -31,23 +32,22 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'No existe usuario portal para este cliente' }, { status: 404 });
     }
 
-    const suffix = clientRow.id.slice(-4);
-    const timestamp = Date.now().toString(36).slice(-3);
-    const newPassword = `CNP${suffix}${timestamp}`;
+    const newPassword = tempPassword();
     const passwordHash = await hashPassword(newPassword);
 
     await crmUser.setUserPassword(portalUser.id, passwordHash, true);
 
-    sendCredentialsEmail({
+    // La contraseña solo viaja por correo al cliente: ya no se devuelve en la respuesta.
+    const emailSent = await sendCredentialsEmail({
       to: clientRow.email,
       clientName: clientRow.name,
       username: clientRow.email,
       password: newPassword,
-    }).catch((err) => console.error('[reset-password] Email send failed:', err));
+    }).then(Boolean).catch((err) => { console.error('[reset-password] Email send failed:', err); return false; });
 
     return NextResponse.json({
       success: true,
-      data: { message: 'Contraseña reseteada exitosamente', password: newPassword },
+      data: { message: emailSent ? 'Contraseña reseteada: se envió por correo al cliente' : 'Contraseña reseteada, pero el correo no pudo enviarse', emailSent },
     });
   } catch (err) {
     console.error('[reset-password] Error:', err);
