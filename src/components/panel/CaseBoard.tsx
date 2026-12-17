@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import DictamenSchedule, { BusinessDaysCounter } from './DictamenSchedule';
+import { MyAvailabilityCard } from './DisponibilidadView';
 import { Card, CaseMilestonesCompact, Chevron, PageHeader, SectionLabel, Stat, StatusBadge, stageOf } from './kit';
 
 // Panel de Auditor / Panel del Perito / Cronograma del perito (Gerencia): estructura y estilos del prototipo.
@@ -170,6 +171,7 @@ export default function CaseBoard({ mode }: { mode: Mode }) {
     <>
       {header}
       {error && <p role="alert" style={{ color: '#B91C1C', fontSize: 13 }}>{error}</p>}
+      {mode === 'perito' && !user?.allRoles && <MyAvailabilityCard />}
       {mode === 'auditor' && cases && (
         <div className="grid gap-4 mb-7 grid-cols-2 xl:grid-cols-4">
           <Stat label="Casos en curso" value={cases.length} tone="#0F2D6E" hint="Con perito asignado" />

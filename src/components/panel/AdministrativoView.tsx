@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Panel, PageHeader, Pill, labelStyle, smallBtn } from './kit';
+import { Panel, PageHeader, Pill, fileDate, labelStyle, smallBtn } from './kit';
 
 // Panel Administrador: Panel general / Pagos / Dictámenes aprobados (prototipo «CRM CNP | PERITUS», AdminView).
 
@@ -15,8 +15,7 @@ interface Data {
 }
 
 const money = (value: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
-const parse = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
-const formatDate = (iso: string) => parse(iso).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, '');
+const formatDate = (iso: string) => fileDate(iso.slice(0, 10));
 const monthLabel = (key: string) => { const [y, m] = key.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('es-CO', { month: 'short' }).replace('.', ''); };
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const monthName = (d: Date) => { const label = d.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }); return label.charAt(0).toUpperCase() + label.slice(1); };

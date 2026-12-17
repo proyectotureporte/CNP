@@ -8,6 +8,7 @@ import { canAccessPanel, canManageUsers, canAccessFinances } from '../auth/permi
 import { normalizeUserRole, ROLE_HOME, USER_ROLES } from '../types';
 import { documentsMatch } from '../auth/documentMatch';
 import { MILESTONE_STEPS } from '../cases/milestoneSteps';
+import { CONSULT_TIERS, validSlots } from '../panel/constants';
 
 let passed = 0; let failed = 0;
 function assert(condition: boolean, message: string) {
@@ -59,6 +60,16 @@ assert(!documentsMatch('1020304050', '') && !documentsMatch('1020304050', '12'),
 
 // ── Cronograma ──
 assert(MILESTONE_STEPS.map((s) => s.percent).join() === '0,0,25,40,100', 'hitos: revisión, periferia, 25%, 40% y 100%');
+
+// ── Complementos del panel: Oportunidades, Disponibilidad, Mensajes y Servicios CNP ──
+assert(canAccessPanel('perito', '/panel/oportunidades') && canAccessPanel('perito', '/panel/disponibilidad') && canAccessPanel('perito', '/panel/mensajes') && canAccessPanel('perito', '/panel/documentos'), 'el perito entra a Oportunidades, Disponibilidad, Mensajes y Documentos');
+assert(!canAccessPanel('perito', '/panel/servicios') && !canAccessPanel('perito', '/panel/matching') && !canAccessPanel('perito', '/panel/solicitudes'), 'el perito no entra a Servicios CNP, Matching ni Solicitudes');
+assert(canAccessPanel('cliente', '/panel/servicios') && canAccessPanel('abogado', '/panel/servicios') && canAccessPanel('cliente', '/panel/mensajes') && !canAccessPanel('abogado', '/panel/mensajes'), 'cliente y abogado usan Servicios CNP; solo el cliente escribe mensajes');
+assert(!canAccessPanel('cliente', '/panel/oportunidades') && !canAccessPanel('cliente', '/panel/disponibilidad'), 'el cliente no ve oportunidades ni disponibilidad de peritos');
+assert(canAccessPanel('comercial_juridico', '/panel/matching') && canAccessPanel('comercial_juridico', '/panel/mensajes') && canAccessPanel('junta', '/panel/solicitudes') && canAccessPanel('administrativo', '/panel/solicitudes') && !canAccessPanel('auditor', '/panel/solicitudes'), 'equipo de CNP: matching, mensajes y solicitudes');
+assert(validSlots(['0-0', '4-8', '0-0']).join() === '0-0,4-8', 'horario: celdas válidas sin duplicados');
+assert(validSlots(['5-0', '0-9', 'x', '-1-2', 3, null]).length === 0 && validSlots('no es lista').length === 0, 'horario: celdas fuera de rango o mal formadas se descartan');
+assert(CONSULT_TIERS.express.price === 180000 && CONSULT_TIERS.especializada.price === 320000, 'consultas con experto: tarifas del prototipo');
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

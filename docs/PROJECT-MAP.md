@@ -25,6 +25,13 @@ CRM de peritajes judiciales para CNP (Colombia) + marca Peritus. Producción rea
 | `/panel/perito`, `/panel/auditor`, `/panel/gerencia` | crm-token por rol | Tablero de casos + cronograma del dictamen (`CaseBoard`/`DictamenSchedule`); contador de días hábiles con alertas 4/3/2 (cron `check-alerts`) |
 | `/panel/abogado` | cliente/abogado | Dashboard del cliente (KPI, expedientes recientes, acciones requeridas, vencimientos de pago) |
 | `/panel/abogado/pagos` | cliente/abogado | Pagos 50/50, constancias de pago y documentos fijos de CNP (RUT, Cámara de Comercio, certificación bancaria) |
+| `/panel/servicios` | cliente/abogado | Servicios CNP: «Contactar a CNP» y «Consulta con un experto» (tabla `cnp_request`, tarifas 180.000/320.000); muestra las respuestas de CNP |
+| `/panel/documentos` | perito/cliente/abogado | Banco de documentos de los casos propios (`/api/panel/documentos`; misma visibilidad que el expediente) |
+| `/panel/mensajes` | perito/cliente/comercial | Bandeja de los hilos por caso (`case_message`, no leídos en `case_message_read`); envía por `/api/cases/:id/messages` |
+| `/panel/oportunidades` | perito | Casos con propuesta ganada y sin perito que coinciden con su disciplina; «Mostrar interés» (`case_expert_interest`) |
+| `/panel/disponibilidad` | perito | Estado (`expert.availability`), tope de encargos y horario semanal (`expert.max_active_cases`, `blocked_slots`); tarjeta en Mis Encargos |
+| `/panel/matching` | gerencia/comercial/administrativo | Matching de peritos por caso (`recommendExperts`); «Asignar» solo para quien puede asignar (`/api/cases/:id/assign`) |
+| `/panel/solicitudes` | gerencia/administrativo/comercial | Bandeja de las solicitudes de Servicios CNP; la respuesta llega al abogado por notificación y correo |
 | `/panel/notificaciones` | todos | Notificaciones; al cliente le muestra la propuesta comercial (PDF en línea, Aprobar / Sugerencias) y la entrega del dictamen final con anexos |
 | `/panel/administrativo` (+`/pagos`, `/dictamenes`) | administrativo/admin | Recaudo vs meta mensual (filtro de fechas), validación de pagos, aprobaciones de clientes, dictámenes liberados |
 | `/panel/gerencia/ranking`, `/panel/gerencia/documentos` | junta/admin | Ranking de peritos (calidad, plazos, claridad, comunicación) y documentos de CNP (RUT, Cámara de Comercio, certificación bancaria) |

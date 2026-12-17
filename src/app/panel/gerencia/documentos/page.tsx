@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { PageHeader, PdfBadge, Pill, labelStyle, primaryBtn, smallBtn } from '@/components/panel/kit';
+import { PageHeader, PdfBadge, Pill, fileSize, labelStyle, primaryBtn, smallBtn } from '@/components/panel/kit';
 import { longDate } from '@/components/panel/abogado';
 
 // Cámara de Comercio y demás documentos fijos de CNP (prototipo: CamaraView), con carga real al servidor.
 
-interface Old { id: string; fileName: string | null; createdAt: string; downloadUrl: string }
+interface Old { id: string; fileName: string | null; fileSize?: number | string | null; createdAt: string; downloadUrl: string }
 interface Doc { kind: string; label: string; downloadUrl: string | null; document: { fileName: string | null; period: string | null; createdAt: string } | null }
 
 const SUBTITLE: Record<string, string> = {
@@ -87,23 +87,22 @@ export default function DocumentosCnpPage() {
             )}
           </Panel>
         ))}
-        {history.length > 0 && (
-          <Panel>
-            <span style={labelStyle}>Documentos anteriores</span>
-            <div className="flex flex-col mt-3">
-              {history.map(doc => (
-                <div key={doc.id} className="flex items-center gap-3" style={{ padding: '10px 0', borderBottom: '1px solid #F4F6FA' }}>
-                  <PdfBadge />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate" style={{ fontSize: 13, fontWeight: 600, color: '#0F1923' }}>{doc.fileName}</p>
-                    <p style={{ fontSize: 11.5, color: '#9BAAB8' }}>Subido el {longDate(doc.createdAt)}</p>
-                  </div>
-                  <Pill bg="#F1F5F9" fg="#5E6E85">Reemplazado</Pill>
+        <Panel>
+          <span style={labelStyle}>Documentos anteriores</span>
+          <div className="flex flex-col mt-3">
+            {history.length === 0 && <p style={{ fontSize: 12.5, color: '#9BAAB8' }}>Aún no hay documentos reemplazados. Cuando cambie un documento, el anterior quedará aquí.</p>}
+            {history.map(doc => (
+              <div key={doc.id} className="flex items-center gap-3" style={{ padding: '10px 0', borderBottom: '1px solid #F4F6FA' }}>
+                <PdfBadge />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate" style={{ fontSize: 13, fontWeight: 600, color: '#0F1923' }}>{doc.fileName}</p>
+                  <p style={{ fontSize: 11.5, color: '#9BAAB8' }}>{[fileSize(doc.fileSize), `Subido el ${longDate(doc.createdAt)}`].filter(Boolean).join(' · ')}</p>
                 </div>
-              ))}
-            </div>
-          </Panel>
-        )}
+                <Pill bg="#F1F5F9" fg="#5E6E85">Reemplazado</Pill>
+              </div>
+            ))}
+          </div>
+        </Panel>
       </div>
     </>
   );

@@ -10,7 +10,7 @@ import type { UserRole } from '@/lib/types';
 
 // Menú lateral del prototipo «CRM CNP | PERITUS» (Sidebar.tsx): mismas medidas, colores, iconos y textos.
 
-interface NavItem { href: string; label: string; icon: string; badge?: 'notif'; match?: 'exact' | 'prefix' }
+interface NavItem { href: string; label: string; icon: string; badge?: 'notif' | 'mensajes' | 'oportunidades'; match?: 'exact' | 'prefix' }
 
 const IC = {
   dashboard: 'M2 2h6v6H2V2zm8 0h6v6h-6V2zm0 8h6v6h-6v-6zM2 10h6v6H2v-6z',
@@ -30,14 +30,25 @@ const IC = {
   profile: 'M9 2a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM2 16a7 7 0 0114 0',
   pagos: 'M2.5 4.5h13a1 1 0 011 1v7a1 1 0 01-1 1h-13a1 1 0 01-1-1v-7a1 1 0 011-1zM1.5 8h15M4.5 11h3',
   audit: 'M9 1.5l6 2.5v4.5c0 3.6-2.5 6.3-6 7.5-3.5-1.2-6-3.9-6-7.5V4l6-2.5zM6.2 9l2 2 3.6-4',
+  availability: 'M9 1v2M9 15v2M1 9h2M15 9h2M3.5 3.5l1.5 1.5M13 13l1.5 1.5M3.5 14.5L5 13M13 5l1.5-1.5M9 5.5a3.5 3.5 0 110 7 3.5 3.5 0 010-7z',
   logout: 'M11 5l4 4-4 4M15 9H7M7 2H3a1 1 0 00-1 1v12a1 1 0 001 1h4',
 };
 
 const NOTIF: NavItem = { href: '/panel/notificaciones', label: 'Notificaciones', icon: IC.notif, badge: 'notif' };
 
+const MENSAJES: NavItem = { href: '/panel/mensajes', label: 'Mensajes', icon: IC.mensajes, badge: 'mensajes' };
+const SERVICIOS: NavItem = { href: '/panel/servicios', label: 'Servicios CNP', icon: IC.formularios };
+const DOCUMENTOS: NavItem = { href: '/panel/documentos', label: 'Documentos', icon: IC.documents };
+const MATCHING: NavItem = { href: '/panel/matching', label: 'Matching IA', icon: IC.matching };
+const SOLICITUDES: NavItem = { href: '/panel/solicitudes', label: 'Solicitudes de servicio', icon: IC.formularios };
+
 const NAV: Partial<Record<UserRole, NavItem[]>> = {
   perito: [
     { href: '/panel/perito', label: 'Mis Encargos', icon: IC.engagements },
+    { href: '/panel/oportunidades', label: 'Oportunidades', icon: IC.matching, badge: 'oportunidades' },
+    { href: '/panel/disponibilidad', label: 'Disponibilidad', icon: IC.availability },
+    DOCUMENTOS,
+    MENSAJES,
     NOTIF,
     { href: '/crm/profile', label: 'Mi Perfil', icon: IC.profile },
   ],
@@ -48,13 +59,18 @@ const NAV: Partial<Record<UserRole, NavItem[]>> = {
   cliente: [
     { href: '/panel/abogado', label: 'Dashboard', icon: IC.dashboard, match: 'exact' },
     { href: '/portal/cases', label: 'Mis Expedientes', icon: IC.cases },
+    SERVICIOS,
+    DOCUMENTOS,
     { href: '/panel/abogado/pagos', label: 'Pagos', icon: IC.pagos },
+    MENSAJES,
     NOTIF,
     { href: '/portal/profile', label: 'Mi Perfil', icon: IC.profile },
   ],
   abogado: [
     { href: '/panel/abogado', label: 'Dashboard', icon: IC.dashboard, match: 'exact' },
     { href: '/portal/cases', label: 'Mis Expedientes', icon: IC.cases },
+    SERVICIOS,
+    DOCUMENTOS,
     { href: '/panel/abogado/pagos', label: 'Pagos', icon: IC.pagos },
     NOTIF,
     { href: '/portal/profile', label: 'Mi Perfil', icon: IC.profile },
@@ -64,6 +80,7 @@ const NAV: Partial<Record<UserRole, NavItem[]>> = {
     { href: '/panel/administrativo/pagos', label: 'Pagos', icon: IC.pagos },
     { href: '/panel/administrativo/dictamenes', label: 'Dictámenes aprobados', icon: IC.evaluaciones },
     { href: '/panel/investigacion', label: 'Panel de investigación', icon: IC.matching },
+    SOLICITUDES,
     NOTIF,
     { href: '/admin/users', label: 'Cuentas de usuario', icon: IC.clients },
     { href: '/crm/clients', label: 'Clientes', icon: IC.cases },
@@ -74,6 +91,7 @@ const NAV: Partial<Record<UserRole, NavItem[]>> = {
     { href: '/crm/clients', label: 'Clientes', icon: IC.clients },
     { href: '/crm/experts', label: 'Peritos', icon: IC.experts },
     { href: '/panel/gerencia/ranking', label: 'Ranking de peritos', icon: IC.evaluaciones },
+    MATCHING,
     { href: '/panel/investigacion', label: 'Panel de investigación', icon: IC.matching },
     { href: '/crm/quotes', label: 'Cotizaciones', icon: IC.cotizaciones },
     { href: '/crm/deliverables', label: 'Entregas', icon: IC.entregas },
@@ -82,12 +100,16 @@ const NAV: Partial<Record<UserRole, NavItem[]>> = {
     { href: '/crm/evaluations', label: 'Evaluaciones', icon: IC.evaluaciones },
     { href: '/crm/formularios', label: 'Formularios', icon: IC.formularios },
     { href: '/panel/gerencia/documentos', label: 'Cámara de Comercio', icon: IC.documents },
+    SOLICITUDES,
     { href: '/crm/mensajes', label: 'Mensajes', icon: IC.mensajes },
     NOTIF,
     { href: '/crm/profile', label: 'Mi Perfil', icon: IC.profile },
   ],
   comercial_juridico: [
     { href: '/panel/investigacion', label: 'Panel de investigación', icon: IC.matching },
+    MATCHING,
+    SOLICITUDES,
+    MENSAJES,
     NOTIF,
     { href: '/crm', label: 'CRM', icon: IC.engagements },
   ],
@@ -102,6 +124,9 @@ const ALL_ROLES_NAV: NavItem[] = [
   { href: '/panel/gerencia/ranking', label: 'Ranking de peritos', icon: IC.evaluaciones },
   { href: '/panel/gerencia/documentos', label: 'Cámara de Comercio', icon: IC.documents },
   { href: '/panel/investigacion', label: 'Panel de investigación', icon: IC.matching },
+  MATCHING,
+  SOLICITUDES,
+  MENSAJES,
   NOTIF,
   { href: '/crm', label: 'CRM', icon: IC.engagements, match: 'exact' },
   { href: '/admin', label: 'Administración', icon: IC.clients, match: 'exact' },
@@ -134,6 +159,30 @@ export default function PanelShell({ children }: { children: ReactNode }) {
   const [welcomeSeen, setWelcomeSeen] = useState<boolean | null>(null);
   useEffect(() => { const t = setTimeout(() => setWelcomeSeen(sessionStorage.getItem(WELCOME_KEY) === '1'), 0); return () => clearTimeout(t); }, []);
 
+  const [counts, setCounts] = useState({ mensajes: 0, oportunidades: 0 });
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    const load = async () => {
+      const next = { mensajes: 0, oportunidades: 0 };
+      try {
+        if (user.allRoles || ['perito', 'cliente', 'comercial_juridico'].includes(user.role)) {
+          const r = await (await fetch('/api/panel/mensajes')).json();
+          if (r.success) next.mensajes = (r.data as { unread: number }[]).reduce((n, c) => n + c.unread, 0);
+        }
+        if (user.role === 'perito' && !user.allRoles) {
+          const r = await (await fetch('/api/panel/oportunidades')).json();
+          if (r.success) next.oportunidades = (r.data as { interested: boolean }[]).filter(o => !o.interested).length;
+        }
+      } catch { /* los contadores del menú son opcionales */ }
+      if (alive) setCounts(next);
+    };
+    void load();
+    const timer = setInterval(load, 60000);
+    window.addEventListener('panel-counts', load);
+    return () => { alive = false; clearInterval(timer); window.removeEventListener('panel-counts', load); };
+  }, [user, pathname]);
+
   const items = user ? (user.allRoles ? ALL_ROLES_NAV : NAV[user.role] ?? []) : [];
   const menuLabel = !user ? '' : user.role === 'junta' && !user.allRoles ? 'Menú Principal' : `Perfil ${user.allRoles ? 'Maestro' : ROLE_LABEL[user.role] ?? ''}`;
   const name = user?.displayName ?? '…';
@@ -165,7 +214,8 @@ export default function PanelShell({ children }: { children: ReactNode }) {
       <nav className="flex-1 overflow-y-auto no-scrollbar px-2 pb-2" aria-label="Navegación">
         {items.map((item) => {
           const active = item.match === 'exact' ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + '/');
-          const badge = item.badge === 'notif' && unreadCount > 0 ? unreadCount : undefined;
+          const badgeValue = item.badge === 'notif' ? unreadCount : item.badge === 'mensajes' ? counts.mensajes : item.badge === 'oportunidades' ? counts.oportunidades : 0;
+          const badge = badgeValue > 0 ? badgeValue : undefined;
           return (
             <Link key={item.href + item.label} href={item.href} onClick={() => setOpen(false)}
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md mb-0.5 text-left transition-all duration-150 hover:bg-white/5"

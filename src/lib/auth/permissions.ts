@@ -165,6 +165,13 @@ const PANEL_ROLES: Array<[string, string[]]> = [
   ['/panel/administrativo', ['administrativo']],
   ['/panel/gerencia', ['junta']],
   ['/panel/investigacion', ['junta', 'comercial_juridico', 'administrativo']],
+  ['/panel/oportunidades', ['perito']],
+  ['/panel/disponibilidad', ['perito']],
+  ['/panel/documentos', ['perito', 'cliente', 'abogado']],
+  ['/panel/mensajes', ['perito', 'cliente', 'comercial_juridico']],
+  ['/panel/servicios', ['cliente', 'abogado']],
+  ['/panel/matching', ['junta', 'comercial_juridico', 'administrativo']],
+  ['/panel/solicitudes', ['junta', 'administrativo', 'comercial_juridico']],
   // Comunes a todos los perfiles
   ['/panel/notificaciones', ['perito', 'auditor', 'cliente', 'abogado', 'administrativo', 'junta', 'comercial_juridico', 'admin']],
 ];

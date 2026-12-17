@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '@/hooks/useAuth';
 import { DOCUMENT_TEMPLATE, calculateValue, deriveNeeds, type Extracted, type Need, type Tariffs, type Variables } from '@/lib/investigation/calc';
 import { money } from '@/components/panel/abogado';
-import { PageHeader, Pill, StatusBadge, labelStyle, primaryBtn } from '@/components/panel/kit';
+import { PageHeader, Pill, StatusBadge, fileDate, fileSize, labelStyle, primaryBtn } from '@/components/panel/kit';
 
 // Panel de investigación (prototipo «CRM CNP | PERITUS», InvestigationPanel): documento, calculadora, necesidades,
 // perito idóneo y alerta de conflicto de intereses, con datos y cálculos reales.
@@ -14,7 +14,7 @@ interface Conflict { party: string; caseCode: string | null; role: string; year:
 interface Match { userId: string; name: string; brand: string; score: number; reasons: string[]; concerns: string[] }
 interface Payload {
   case: { id: string; code: string; title: string; discipline: string | null };
-  file: { name: string } | null; extracted: Extracted | null; calc: Variables | null;
+  file: { name: string; size: number | null; updatedAt: string } | null; extracted: Extracted | null; calc: Variables | null;
   counterparty: string; counterpartyTaxId: string; tariffs: Tariffs; needs: Need[]; experts: Match[]; conflicts: Conflict[];
 }
 
@@ -202,7 +202,9 @@ function InvestigationPanel({ caseId, onBack, canEditTariffs }: { caseId: string
                 <span className="rounded flex items-center justify-center flex-shrink-0" style={{ width: 28, height: 32, background: '#EEF3FD', color: '#1D4ED8', fontSize: 8.5, fontWeight: 700 }}>DOC</span>
                 <div className="min-w-0">
                   <p className="truncate" style={{ fontSize: 13.5, fontWeight: 600, color: '#0F1923' }}>{data.file.name}</p>
-                  <p style={{ fontSize: 12, color: '#9BAAB8' }}>{extracted.origin === 'documento' ? 'Variables leídas del documento' : 'Variables estimadas: no se encontraron en el documento'}</p>
+                  <p style={{ fontSize: 12, color: '#9BAAB8' }}>
+                    {[fileSize(data.file.size), `Subido el ${fileDate(data.file.updatedAt)}`, extracted.origin === 'documento' ? 'Variables leídas del documento' : 'Variables estimadas: no se encontraron en el documento'].filter(Boolean).join(' · ')}
+                  </p>
                 </div>
               </div>
               <div className="flex gap-2">

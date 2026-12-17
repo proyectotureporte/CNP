@@ -166,3 +166,93 @@ export function CaseMilestonesCompact({ stage }: { stage: number }) {
     </div>
   );
 }
+
+/** Tamaño de archivo legible («2,4 MB»), como lo muestra el prototipo en listas de documentos. */
+export function fileSize(bytes: number | string | null | undefined): string {
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+}
+
+/** Fecha corta del prototipo («22 sep 2026»). Las fechas sin hora se leen como locales. */
+export function fileDate(value: string | Date | null | undefined): string {
+  if (!value) return '';
+  const date = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  return `${String(date.getDate()).padStart(2, '0')} ${months[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+// ── Tablas y distintivos del prototipo (App.tsx / StatusBadge.tsx) ─────────────
+
+export function ProgressBar({ value, color = '#1D4ED8' }: { value: number; color?: string }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: '#E4E8F0' }}>
+        <div className="h-full rounded-full transition-all" style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }} />
+      </div>
+      <span className="font-mono-cnp w-7 text-right flex-shrink-0" style={{ fontSize: 11.5, color: '#9BAAB8' }}>{Math.round(value)}%</span>
+    </div>
+  );
+}
+
+export function THead({ cols }: { cols: string[] }) {
+  return (
+    <thead>
+      <tr style={{ borderBottom: '1px solid #EEF1F6' }}>
+        {cols.map(h => (
+          <th key={h} className="text-left px-5 py-3"
+            style={{ fontSize: 11, fontWeight: 600, color: '#9BAAB8', textTransform: 'uppercase', letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>{h}</th>
+        ))}
+      </tr>
+    </thead>
+  );
+}
+
+export function TRow({ children, onClick, last }: { children: ReactNode; onClick?: () => void; last?: boolean }) {
+  return (
+    <tr onClick={onClick} style={{ borderBottom: last ? 'none' : '1px solid #F4F6FA', cursor: onClick ? 'pointer' : 'default' }}
+      onMouseEnter={e => onClick && ((e.currentTarget as HTMLElement).style.background = '#F8FAFC')}
+      onMouseLeave={e => onClick && ((e.currentTarget as HTMLElement).style.background = 'transparent')}>
+      {children}
+    </tr>
+  );
+}
+
+export function TD({ children, mono, muted }: { children: ReactNode; mono?: boolean; muted?: boolean }) {
+  return (
+    <td className={`px-5 py-3.5 ${mono ? 'font-mono-cnp' : ''}`}
+      style={{ fontSize: mono ? 11.5 : 13.5, color: muted ? '#9BAAB8' : '#0F1923', whiteSpace: 'nowrap' }}>{children}</td>
+  );
+}
+
+export type DocStatus = 'received' | 'review' | 'approved' | 'pending' | 'final';
+const DOC_STATUS: Record<DocStatus, { label: string; color: string; bg: string }> = {
+  received: { label: 'Recibido', color: '#1D4ED8', bg: '#EEF3FD' },
+  review: { label: 'En revisión', color: '#6D28D9', bg: '#EDE9FE' },
+  approved: { label: 'Aprobado', color: '#16A34A', bg: '#DCFCE7' },
+  pending: { label: 'Pendiente', color: '#D97706', bg: '#FEF3C7' },
+  final: { label: 'Final', color: '#0F766E', bg: '#CCFBF1' },
+};
+export function DocStatusBadge({ status }: { status: DocStatus }) {
+  const { label, color, bg } = DOC_STATUS[status];
+  return <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium" style={{ color, backgroundColor: bg }}>{label}</span>;
+}
+
+export type Availability = 'available' | 'busy' | 'unavailable';
+export const AVAILABILITY: Record<Availability, { label: string; color: string }> = {
+  available: { label: 'Disponible', color: '#16A34A' },
+  busy: { label: 'Ocupado', color: '#D97706' },
+  unavailable: { label: 'No disponible', color: '#DC2626' },
+};
+export function AvailabilityDot({ status }: { status: Availability }) {
+  const { label, color } = AVAILABILITY[status];
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
+      <span className="text-[12.5px] font-medium" style={{ color }}>{label}</span>
+    </span>
+  );
+}

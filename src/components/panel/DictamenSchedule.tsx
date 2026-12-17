@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { fileDate } from './kit';
 
 // Cronograma del dictamen. Presentación idéntica al prototipo «CRM CNP | PERITUS» (DictamenPlanner);
 // los estados vienen de la API real (`/api/cases/[id]/milestones`).
@@ -42,9 +43,7 @@ const API_STEP = ['review', 'periferia', 'parcial_1', 'parcial_2', 'parcial_3'];
 
 function formatDate(value: string | null | undefined) {
   if (!value) return '—';
-  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-  const d = iso && value.length <= 10 ? new Date(+iso[1], +iso[2] - 1, +iso[3]) : new Date(value);
-  return d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '');
+  return fileDate(value) || '—';
 }
 
 const needsAuditor = (step: Step, status: StepStatus) =>
