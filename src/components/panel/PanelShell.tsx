@@ -192,8 +192,9 @@ export default function PanelShell({ children }: { children: ReactNode }) {
 
   async function logout() {
     sessionStorage.removeItem(WELCOME_KEY);
-    await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/login');
+    const res = await fetch('/api/auth/logout', { method: 'POST' });
+    const data = await res.json().catch(() => ({}));
+    router.push(data.redirect || '/login');
   }
 
   const sidebar = (

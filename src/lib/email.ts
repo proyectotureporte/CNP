@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { loginPathForEmail } from '@/lib/auth/clientPortal';
 
 let _resend: Resend | null = null;
 function getResend() {
@@ -24,7 +25,7 @@ export async function sendCredentialsEmail({
 
   const emailFrom = process.env.EMAIL_FROM || 'CNP Portal <noreply@cnp.com.co>';
   const replyTo = process.env.EMAIL_REPLY_TO || 'soporte@cnp.com.co';
-  const portalUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://cnp.com.co'}/login`;
+  const portalUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://cnp.com.co'}${await loginPathForEmail(to)}`;
 
   const { data, error } = await getResend().emails.send({
     from: emailFrom,
@@ -139,7 +140,7 @@ export async function sendQuoteSentEmail({
 
   const emailFrom = process.env.EMAIL_FROM || 'CNP Portal <noreply@cnp.com.co>';
   const replyTo = process.env.EMAIL_REPLY_TO || 'soporte@cnp.com.co';
-  const portalUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://cnp.com.co'}/login`;
+  const portalUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://cnp.com.co'}${await loginPathForEmail(to)}`;
   const valueLine = finalValue
     ? `Valor: $${Number(finalValue).toLocaleString('es-CO')} COP`
     : '';

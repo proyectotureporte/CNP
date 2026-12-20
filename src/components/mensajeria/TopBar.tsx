@@ -36,8 +36,9 @@ export function TopBar({ me }: { me: MeInfo | null }) {
   const current = PRESENCE.find((p) => p.key === presence)!;
 
   async function logout() {
-    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-    router.push('/login');
+    const res = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    router.push(data.redirect || '/login');
   }
 
   const name = me?.displayName || 'Usuario';

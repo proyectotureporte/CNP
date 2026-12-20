@@ -5,6 +5,7 @@ import { signToken } from '@/lib/auth/jwt';
 import { allowAttempt, clearAttempts, clientIp } from '@/lib/auth/rateLimit';
 import { normalizeUserRole, ROLE_HOME } from '@/lib/types';
 import { hasAllRolesAccess } from '@/lib/auth/allRoles';
+import { isClientPortalUser } from '@/lib/auth/clientPortal';
 
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const MAX_ATTEMPTS = 8;
@@ -26,7 +27,7 @@ function setSessionCookie(response: NextResponse, name: 'crm-token' | 'admin-tok
  */
 export async function POST(request: NextRequest) {
   try {
-    let body: { email?: string; password?: string; type?: string };
+    let body: { email?: string; password?: string; portal?: string };
     try {
       body = await request.json();
     } catch {
@@ -61,6 +62,15 @@ export async function POST(request: NextRequest) {
         { success: false, error: 'La cuenta no tiene un perfil válido. Contacta al administrador.' },
         { status: 403 },
       );
+    }
+
+    // Los clientes persona natural y empresa ingresan por /portal-cliente; /portal-cliente solo los admite a ellos.
+    const clientPortal = await isClientPortalUser(user._id, role);
+    if (body.portal === 'cliente' && !clientPortal) {
+      return NextResponse.json({ success: false, error: 'No encontramos una cuenta de cliente con ese correo electrónico.' }, { status: 403 });
+    }
+    if (body.portal !== 'cliente' && clientPortal) {
+      return NextResponse.json({ success: false, error: 'No encontramos una cuenta con ese correo electrónico.' }, { status: 403 });
     }
 
     clearAttempts(`login:${email}`);

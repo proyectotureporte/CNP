@@ -78,10 +78,11 @@ export async function middleware(request: NextRequest) {
   }
 
   // Protect /portal routes - cliente y abogado
-  if (pathname.startsWith('/portal')) {
+  if (pathname.startsWith('/portal/')) {
     const token = request.cookies.get('crm-token')?.value;
     if (!token) {
-      return NextResponse.redirect(new URL('/login', request.url));
+      // Los enlaces del portal llegan a los clientes: sin sesión, al acceso de clientes.
+      return NextResponse.redirect(new URL('/portal-cliente', request.url));
     }
     const payload = await verifyToken(token);
     if (!payload || !isPortalRole(payload.role)) {

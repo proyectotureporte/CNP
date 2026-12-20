@@ -6,7 +6,7 @@ import { authInput, authLabel, blurRing, focusRing } from './AuthShell';
 type Step = 'solicitar' | 'confirmar' | 'listo';
 
 /** Recuperar contraseña: correo + cédula/NIT → código de 6 dígitos al correo → contraseña nueva. */
-export default function RecoveryModal({ initialEmail = '', onClose }: { initialEmail?: string; onClose: () => void }) {
+export default function RecoveryModal({ initialEmail = '', onClose, accent = '#0F2D6E', emailPlaceholder = 'nombre@empresa.com' }: { initialEmail?: string; onClose: () => void; accent?: string; emailPlaceholder?: string }) {
   const [step, setStep] = useState<Step>('solicitar');
   const [email, setEmail] = useState(initialEmail);
   const [documento, setDocumento] = useState('');
@@ -49,7 +49,7 @@ export default function RecoveryModal({ initialEmail = '', onClose }: { initialE
   }
 
   const primary = {
-    background: '#0F2D6E', color: 'white', border: 'none', padding: '12px', fontSize: 13, fontWeight: 700,
+    background: accent, color: 'white', border: 'none', padding: '12px', fontSize: 13, fontWeight: 700,
     cursor: loading ? 'default' : 'pointer', opacity: loading ? 0.8 : 1,
   } as const;
 
@@ -71,7 +71,7 @@ export default function RecoveryModal({ initialEmail = '', onClose }: { initialE
         {step === 'solicitar' && (
           <form onSubmit={solicitar} noValidate>
             <label htmlFor="rec-email" style={{ ...authLabel, marginTop: 20 }}>Correo electrónico</label>
-            <input id="rec-email" type="email" autoComplete="email" value={email} placeholder="nombre@empresa.com" onChange={(e) => setEmail(e.target.value)} style={authInput} onFocus={focusRing} onBlur={blurRing} />
+            <input id="rec-email" type="email" autoComplete="email" value={email} placeholder={emailPlaceholder} onChange={(e) => setEmail(e.target.value)} style={authInput} onFocus={focusRing} onBlur={blurRing} />
             <label htmlFor="rec-doc" style={{ ...authLabel, marginTop: 16 }}>Cédula o NIT</label>
             <input id="rec-doc" inputMode="numeric" value={documento} placeholder="Solo números" onChange={(e) => setDocumento(e.target.value)} style={authInput} onFocus={focusRing} onBlur={blurRing} />
             <p style={{ fontSize: 11.5, color: '#6680A0', marginTop: 8 }}>Si tu cuenta no tiene cédula o NIT registrado, puedes dejarlo vacío.</p>

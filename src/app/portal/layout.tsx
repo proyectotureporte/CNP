@@ -64,8 +64,9 @@ function PortalAuthLayout({ children, pathname }: { children: React.ReactNode; p
             <span className="text-sm text-muted-foreground">{user?.displayName}</span>
             <button
               onClick={async () => {
-                await fetch('/api/auth/logout', { method: 'POST' });
-                router.replace('/login');
+                const res = await fetch('/api/auth/logout', { method: 'POST' });
+                const data = await res.json().catch(() => ({}));
+                router.replace(data.redirect || '/login');
               }}
               className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
