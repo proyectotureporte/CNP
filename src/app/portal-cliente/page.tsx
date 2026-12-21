@@ -1,8 +1,11 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import InterAppScope from '@/components/layout/InterAppScope';
 import RecoveryModal from '@/components/auth/RecoveryModal';
+import './inter-estatica.css';
+
+const REMEMBER_KEY = 'cnp-portal-cliente-correo';
 
 /** Acceso de los clientes persona natural y empresa (diseño «Portal oficial de clientes»). */
 function ClientPortalLogin() {
@@ -13,6 +16,19 @@ function ClientPortalLogin() {
   const [showRecovery, setShowRecovery] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // «Recordar mi cuenta»: guarda solo el correo en este navegador (la contraseña la recuerda el gestor de contraseñas del navegador).
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(REMEMBER_KEY);
+      if (saved) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- lectura única de localStorage tras hidratar
+        setEmail(saved);
+      }
+    } catch {
+      /* almacenamiento no disponible */
+    }
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -33,6 +49,12 @@ function ClientPortalLogin() {
         setError(data.error || 'No pudimos iniciar sesión.');
         setLoading(false);
         return;
+      }
+      try {
+        if (remember) window.localStorage.setItem(REMEMBER_KEY, email.trim().toLowerCase());
+        else window.localStorage.removeItem(REMEMBER_KEY);
+      } catch {
+        /* almacenamiento no disponible */
       }
       window.location.assign(data.data.redirect || '/panel');
     } catch {
@@ -62,11 +84,11 @@ function ClientPortalLogin() {
           </div>
 
           <div className="inline-flex items-center gap-2 rounded-full mt-10"
-            style={{ background: '#E6F2FF', color: '#1464D2', fontSize: 10.5, fontWeight: 750, letterSpacing: '0.1em', textTransform: 'uppercase', padding: '7px 13px' }}>
+            style={{ background: '#E6F2FF', color: '#1464D2', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', padding: '7px 13px' }}>
               <span className="rounded-full" style={{ width: 7, height: 7, background: '#10B981' }} />
               Portal oficial de clientes
           </div>
-          <h1 style={{ fontSize: 43, fontWeight: 820, color: '#0D1B3E', lineHeight: 1.12, letterSpacing: '-0.035em', marginTop: 22 }}>Tus procesos,<br />en un solo lugar</h1>
+          <h1 style={{ fontSize: 43, fontWeight: 800, color: '#0D1B3E', lineHeight: 1.12, letterSpacing: '-0.035em', marginTop: 22 }}>Tus procesos,<br />en un solo lugar</h1>
           <p style={{ fontSize: 15.5, color: '#6680A0', lineHeight: 1.7, marginTop: 20, maxWidth: 420 }}>
             Accede a la trazabilidad completa de tus procesos periciales con la coordinación y respaldo de CNP.
           </p>
@@ -99,7 +121,7 @@ function ClientPortalLogin() {
         </div>
 
         <div className="p-9 lg:p-12" style={{ borderRadius: 24, background: 'rgba(255,255,255,0.94)', boxShadow: '0 25px 60px rgba(36,83,145,0.14)', border: '1px solid rgba(219,234,254,0.9)' }}>
-          <h2 style={{ fontSize: 32, fontWeight: 820, color: '#0D1B3E', letterSpacing: '-0.025em' }}>Bienvenido</h2>
+          <h2 style={{ fontSize: 32, fontWeight: 800, color: '#0D1B3E', letterSpacing: '-0.025em' }}>Bienvenido</h2>
           <p style={{ fontSize: 14.5, color: '#6680A0', marginTop: 5 }}>Inicia sesión en tu portal de clientes</p>
 
           <form onSubmit={submit} className="mt-9">
@@ -131,7 +153,7 @@ function ClientPortalLogin() {
             {error && <p role="alert" style={{ fontSize: 12.5, color: '#B91C1C', marginTop: 12 }}>{error}</p>}
 
             <button type="submit" disabled={loading} className="w-full mt-8 flex items-center justify-center gap-3"
-              style={{ borderRadius: 12, background: 'linear-gradient(90deg, #1648A5, #1152BA)', color: 'white', border: 'none', padding: '14px', fontSize: 13.5, fontWeight: 750, cursor: loading ? 'default' : 'pointer', opacity: loading ? 0.8 : 1, boxShadow: '0 10px 20px rgba(22,72,165,0.18)' }}>
+              style={{ borderRadius: 12, background: 'linear-gradient(90deg, #1648A5, #1152BA)', color: 'white', border: 'none', padding: '14px', fontSize: 13.5, fontWeight: 700, cursor: loading ? 'default' : 'pointer', opacity: loading ? 0.8 : 1, boxShadow: '0 10px 20px rgba(22,72,165,0.18)' }}>
               {loading ? 'Ingresando…' : 'Ingresar al portal'}
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
@@ -152,7 +174,7 @@ function ClientPortalLogin() {
 export default function PortalClientePage() {
   return (
     <InterAppScope>
-      <div className="min-h-screen flex" style={{ background: '#F4F6FA', fontSize: 14, lineHeight: 1.5, WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>
+      <div className="min-h-screen flex portal-cliente-raiz" style={{ background: '#F4F6FA', fontSize: 14, lineHeight: 1.5, WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>
         <ClientPortalLogin />
       </div>
     </InterAppScope>

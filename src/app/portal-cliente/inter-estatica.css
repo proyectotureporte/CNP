@@ -1,0 +1,8 @@
+/* Inter 4.001 en pesos fijos (OFL): la misma fuente con la que se dibuja el diseño «Portal oficial de clientes». */
+@font-face { font-family: 'Inter Portal'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/inter-static/inter-400.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Portal'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/inter-static/inter-700.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Portal'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/inter-static/inter-800.woff2') format('woff2'); }
+
+/* Solo dentro de /portal-cliente (la regla global de InterAppScope fuerza «inherit» con !important). */
+body div.portal-cliente-raiz,
+body div.portal-cliente-raiz * { font-family: 'Inter Portal', Inter, Arial, sans-serif !important; }

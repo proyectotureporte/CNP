@@ -73,8 +73,8 @@ export default function RecoveryModal({ initialEmail = '', onClose, accent = '#0
             <label htmlFor="rec-email" style={{ ...authLabel, marginTop: 20 }}>Correo electrónico</label>
             <input id="rec-email" type="email" autoComplete="email" value={email} placeholder={emailPlaceholder} onChange={(e) => setEmail(e.target.value)} style={authInput} onFocus={focusRing} onBlur={blurRing} />
             <label htmlFor="rec-doc" style={{ ...authLabel, marginTop: 16 }}>Cédula o NIT</label>
-            <input id="rec-doc" inputMode="numeric" value={documento} placeholder="Solo números" onChange={(e) => setDocumento(e.target.value)} style={authInput} onFocus={focusRing} onBlur={blurRing} />
-            <p style={{ fontSize: 11.5, color: '#6680A0', marginTop: 8 }}>Si tu cuenta no tiene cédula o NIT registrado, puedes dejarlo vacío.</p>
+            <input id="rec-doc" autoComplete="off" value={documento} placeholder="Ej: 1020304050 o 900123456-7" onChange={(e) => setDocumento(e.target.value)} style={authInput} onFocus={focusRing} onBlur={blurRing} />
+            <p style={{ fontSize: 11.5, color: '#6680A0', marginTop: 8 }}>Escríbelo como prefieras, con o sin puntos y con o sin guion: solo se toman los números. En el NIT puedes incluir o no el dígito de verificación. Si tu cuenta no tiene cédula o NIT registrado, puedes dejarlo vacío.</p>
             {error && <p role="alert" style={{ fontSize: 12.5, color: '#B91C1C', marginTop: 12 }}>{error}</p>}
             <button type="submit" disabled={loading} className="w-full rounded-xl mt-5" style={primary}>{loading ? 'Enviando…' : 'Enviar código'}</button>
           </form>
