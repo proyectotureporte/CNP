@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Download, FileText, Loader2, Paperclip, Send, XCircle } from "lucide-react";
 import { usePusher } from "@/hooks/usePusher";
+import { CASE_DOCUMENT_MAX_SIZE_BYTES, CASE_DOCUMENT_MAX_SIZE_MB } from "@/lib/files/uploadLimits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -49,6 +50,7 @@ export default function DeliverablesTab({ caseId, userRole = "admin", allRoles =
   const [rejectionReason, setRejectionReason] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState("");
+  const [annexError, setAnnexError] = useState("");
   const dictamenRef = useRef<HTMLInputElement>(null);
   const annexesRef = useRef<HTMLInputElement>(null);
 
@@ -73,23 +75,42 @@ export default function DeliverablesTab({ caseId, userRole = "admin", allRoles =
   async function upload(event: React.FormEvent) {
     event.preventDefault();
     if (!dictamen) return;
+    const heavy = [dictamen, ...annexes].find((file) => file.size > CASE_DOCUMENT_MAX_SIZE_BYTES);
+    if (heavy) {
+      setError(`"${heavy.name}" excede el límite de ${CASE_DOCUMENT_MAX_SIZE_MB} MB`);
+      return;
+    }
     setUploading(true);
     setError("");
+    setAnnexError("");
     try {
       const form = new FormData();
       form.set("phase", "dictamen_final");
       form.set("dictamen", dictamen);
       form.set("comments", comments.trim());
-      annexes.forEach((file) => form.append("anexos", file));
       const response = await fetch(`/api/cases/${caseId}/deliverables`, { method: "POST", body: form });
       const payload = await response.json();
       if (!payload.success) throw new Error(payload.error || "No fue posible enviar el dictamen");
+      // Cada anexo viaja en su propio envío: así todos pueden pesar hasta el máximo.
+      const failed: string[] = [];
+      for (const file of annexes) {
+        const annexForm = new FormData();
+        annexForm.set("deliverableId", payload.data._id);
+        annexForm.append("anexos", file);
+        const sent = await fetch(`/api/cases/${caseId}/deliverables`, { method: "POST", body: annexForm })
+          .then((annexResponse) => annexResponse.json())
+          .catch(() => null);
+        if (!sent?.success) failed.push(file.name);
+      }
       setDictamen(null);
       setAnnexes([]);
       setComments("");
       if (dictamenRef.current) dictamenRef.current.value = "";
       if (annexesRef.current) annexesRef.current.value = "";
       await load();
+      if (failed.length > 0) {
+        setAnnexError(`El dictamen se envió, pero no se pudieron adjuntar: ${failed.join(", ")}. Vuelve a enviarlo con esos anexos.`);
+      }
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "No fue posible enviar el dictamen");
     } finally {
@@ -132,7 +153,7 @@ export default function DeliverablesTab({ caseId, userRole = "admin", allRoles =
         <form onSubmit={upload} className="space-y-4 rounded-lg border bg-white p-4">
           <div>
             <h3 className="font-semibold">Enviar dictamen y anexos</h3>
-            <p className="text-sm text-muted-foreground">El dictamen principal debe ser PDF. Puedes adjuntar hasta 10 anexos.</p>
+            <p className="text-sm text-muted-foreground">El dictamen principal debe ser PDF. Puedes adjuntar hasta 10 anexos. Máximo 50 MB por archivo.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -176,6 +197,7 @@ export default function DeliverablesTab({ caseId, userRole = "admin", allRoles =
         </div>
       )}
       {error && <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+      {annexError && <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{annexError}</div>}
 
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>

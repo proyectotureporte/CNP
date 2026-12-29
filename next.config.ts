@@ -10,8 +10,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     // El middleware recorta cuerpos >10 MB por defecto; los documentos admiten
-    // hasta 50 MB por archivo (+ margen del multipart).
-    proxyClientMaxBodySize: "55mb",
+    // hasta 50 MB por archivo. WhatsApp los entrega en base64 dentro del aviso (50 MB → 67 MB);
+    // al resto de rutas nginx les pone el tope de 55 MB.
+    proxyClientMaxBodySize: "75mb",
   },
 };
 

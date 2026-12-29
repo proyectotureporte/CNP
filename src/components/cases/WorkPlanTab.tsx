@@ -751,7 +751,7 @@ export default function WorkPlanTab({ caseId, userRole }: WorkPlanTabProps) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Subir Documento</DialogTitle>
-            <DialogDescription>Seleccione un archivo de avance (max 10MB).</DialogDescription>
+            <DialogDescription>Seleccione un archivo de avance (máx. 50 MB).</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label>Archivo</Label>

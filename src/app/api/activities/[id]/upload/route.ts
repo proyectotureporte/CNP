@@ -5,6 +5,7 @@ import { logCaseEvent } from '@/lib/sanity/logEvent';
 import { triggerEvent } from '@/lib/realtime/server';
 import { canEditWorkPlan } from '@/lib/auth/permissions';
 import { requireCaseAccess } from '@/lib/auth/caseAccess';
+import { CASE_DOCUMENT_MAX_SIZE_BYTES, CASE_DOCUMENT_MAX_SIZE_MB } from '@/lib/files/uploadLimits';
 
 export async function POST(
   request: NextRequest,
@@ -38,8 +39,8 @@ export async function POST(
     if (!file) {
       return NextResponse.json({ success: false, error: 'Archivo requerido' }, { status: 400 });
     }
-    if (file.size > 10 * 1024 * 1024) {
-      return NextResponse.json({ success: false, error: 'El archivo excede el limite de 10MB' }, { status: 400 });
+    if (file.size > CASE_DOCUMENT_MAX_SIZE_BYTES) {
+      return NextResponse.json({ success: false, error: `El archivo excede el límite de ${CASE_DOCUMENT_MAX_SIZE_MB} MB` }, { status: 400 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());

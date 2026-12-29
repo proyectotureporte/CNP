@@ -6,6 +6,7 @@ import { logCaseEvent } from '@/lib/sanity/logEvent';
 import { notifyUsersAndAdmins } from '@/lib/notify';
 import { triggerEvent } from '@/lib/realtime/server';
 import type { Deliverable, DeliverablePhase } from '@/lib/types';
+import { CASE_DOCUMENT_MAX_SIZE_BYTES, CASE_DOCUMENT_MAX_SIZE_MB } from '@/lib/files/uploadLimits';
 
 const PHASES: DeliverablePhase[] = ['marco_conceptual', 'desarrollo_tecnico', 'dictamen_final'];
 const PHASE_NUMBER: Record<DeliverablePhase, number> = {
@@ -13,8 +14,7 @@ const PHASE_NUMBER: Record<DeliverablePhase, number> = {
   desarrollo_tecnico: 2,
   dictamen_final: 3,
 };
-const MAX_DICTAMEN_SIZE = 25 * 1024 * 1024;
-const MAX_ANNEX_SIZE = 15 * 1024 * 1024;
+const MAX_ANNEXES = 10;
 
 function publicDeliverable(item: Deliverable, clientView: boolean): Deliverable {
   const safe = { ...item };
@@ -34,6 +34,24 @@ function publicDeliverable(item: Deliverable, clientView: boolean): Deliverable 
     delete safe.comments;
   }
   return safe;
+}
+
+async function saveAnnexes(deliverableId: string, annexes: File[]): Promise<void> {
+  for (const annex of annexes) {
+    const asset = await uploadFile(
+      Buffer.from(await annex.arrayBuffer()),
+      annex.name,
+      annex.type || 'application/octet-stream',
+    );
+    await deliverable.addDeliverableAttachment({
+      deliverableId,
+      fileUrl: asset.url,
+      fileAssetId: asset.assetId,
+      fileName: asset.originalFilename || annex.name,
+      mimeType: asset.mimeType,
+      fileSize: asset.size,
+    });
+  }
 }
 
 export async function GET(
@@ -81,6 +99,33 @@ export async function POST(
     const dictamen = form.get('dictamen');
     const annexes = form.getAll('anexos').filter((item): item is File => item instanceof File && item.size > 0);
     const comments = String(form.get('comments') || '').trim();
+    const deliverableId = String(form.get('deliverableId') || '');
+
+    if (annexes.length > MAX_ANNEXES || annexes.some((file) => file.size > CASE_DOCUMENT_MAX_SIZE_BYTES)) {
+      return NextResponse.json({ success: false, error: `Máximo ${MAX_ANNEXES} anexos de ${CASE_DOCUMENT_MAX_SIZE_MB} MB cada uno` }, { status: 400 });
+    }
+
+    // Anexos de un dictamen recién enviado: llegan uno por uno para que cada archivo pueda pesar hasta el máximo.
+    if (deliverableId) {
+      const target = await deliverable.getDeliverableAccessRow(deliverableId);
+      if (!target || target.caseId !== id) {
+        return NextResponse.json({ success: false, error: 'Dictamen no encontrado' }, { status: 404 });
+      }
+      if (target.status !== 'enviado') {
+        return NextResponse.json({ success: false, error: 'El dictamen ya fue revisado y no admite más anexos' }, { status: 409 });
+      }
+      if (annexes.length === 0) {
+        return NextResponse.json({ success: false, error: 'Debes seleccionar el anexo' }, { status: 400 });
+      }
+      const current = await deliverable.getDeliverableById(deliverableId);
+      if ((current?.attachments?.length || 0) + annexes.length > MAX_ANNEXES) {
+        return NextResponse.json({ success: false, error: `Máximo ${MAX_ANNEXES} anexos por dictamen` }, { status: 400 });
+      }
+      await saveAnnexes(deliverableId, annexes);
+      triggerEvent('deliverable:created', { caseId: id });
+      const updated = await deliverable.getDeliverableById(deliverableId);
+      return NextResponse.json({ success: true, data: updated && publicDeliverable(updated, false) }, { status: 201 });
+    }
 
     if (!PHASES.includes(phase)) {
       return NextResponse.json({ success: false, error: 'Fase inválida' }, { status: 400 });
@@ -88,14 +133,11 @@ export async function POST(
     if (!(dictamen instanceof File) || dictamen.size === 0) {
       return NextResponse.json({ success: false, error: 'Debes seleccionar el PDF del dictamen' }, { status: 400 });
     }
-    if (dictamen.size > MAX_DICTAMEN_SIZE) {
-      return NextResponse.json({ success: false, error: 'El dictamen supera 25 MB' }, { status: 400 });
+    if (dictamen.size > CASE_DOCUMENT_MAX_SIZE_BYTES) {
+      return NextResponse.json({ success: false, error: `El dictamen supera ${CASE_DOCUMENT_MAX_SIZE_MB} MB` }, { status: 400 });
     }
     if (dictamen.type !== 'application/pdf' && !dictamen.name.toLowerCase().endsWith('.pdf')) {
       return NextResponse.json({ success: false, error: 'El dictamen debe ser un archivo PDF' }, { status: 400 });
-    }
-    if (annexes.length > 10 || annexes.some((file) => file.size > MAX_ANNEX_SIZE)) {
-      return NextResponse.json({ success: false, error: 'Máximo 10 anexos de 15 MB cada uno' }, { status: 400 });
     }
 
     const mainAsset = await uploadFile(
@@ -122,21 +164,7 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'No fue posible registrar la entrega' }, { status: 500 });
     }
 
-    for (const annex of annexes) {
-      const asset = await uploadFile(
-        Buffer.from(await annex.arrayBuffer()),
-        annex.name,
-        annex.type || 'application/octet-stream',
-      );
-      await deliverable.addDeliverableAttachment({
-        deliverableId: created._id,
-        fileUrl: asset.url,
-        fileAssetId: asset.assetId,
-        fileName: asset.originalFilename || annex.name,
-        mimeType: asset.mimeType,
-        fileSize: asset.size,
-      });
-    }
+    await saveAnnexes(created._id, annexes);
 
     logCaseEvent({
       caseId: id,

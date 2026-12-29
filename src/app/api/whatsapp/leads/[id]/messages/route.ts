@@ -5,6 +5,7 @@ import { guardRole } from '@/lib/auth/guard';
 import { canUseWhatsappInbox } from '@/lib/auth/permissions';
 import { instanceForBrand } from '@/lib/whatsapp';
 import { uploadFile } from '@/lib/sanity/assets';
+import { CASE_DOCUMENT_MAX_SIZE_BYTES, CASE_DOCUMENT_MAX_SIZE_MB } from '@/lib/files/uploadLimits';
 
 export async function GET(
   request: NextRequest,
@@ -22,7 +23,8 @@ export async function GET(
   }
 }
 
-const MAX_FILE_BYTES = 15 * 1024 * 1024;
+// WhatsApp solo admite fotos, videos y audios de hasta 16 MB; los más pesados viajan como documento.
+const MAX_MEDIA_BYTES = 16 * 1024 * 1024;
 
 export async function POST(
   request: NextRequest,
@@ -49,8 +51,8 @@ export async function POST(
     if (!content && !file) {
       return NextResponse.json({ success: false, error: 'Contenido requerido' }, { status: 400 });
     }
-    if (file && file.size > MAX_FILE_BYTES) {
-      return NextResponse.json({ success: false, error: 'El archivo supera 15 MB' }, { status: 413 });
+    if (file && file.size > CASE_DOCUMENT_MAX_SIZE_BYTES) {
+      return NextResponse.json({ success: false, error: `El archivo supera ${CASE_DOCUMENT_MAX_SIZE_MB} MB` }, { status: 413 });
     }
 
     const agentName = request.headers.get('x-user-name') || 'Agente';
@@ -74,7 +76,7 @@ export async function POST(
     if (file) {
       const buffer = Buffer.from(await file.arrayBuffer());
       const mime = file.type || 'application/octet-stream';
-      const mediatype = mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : mime.startsWith('audio/') ? 'audio' : 'document';
+      const mediatype = file.size > MAX_MEDIA_BYTES ? 'document' : mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : mime.startsWith('audio/') ? 'audio' : 'document';
       waResponse = await fetch(`${evolutionUrl}/message/sendMedia/${evolutionInstance}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: evolutionKey },

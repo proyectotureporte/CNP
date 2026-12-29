@@ -5,6 +5,7 @@ import { uploadFile } from '@/lib/sanity/assets';
 import { notifyUsers } from '@/lib/notify';
 import { logCaseEvent } from '@/lib/sanity/logEvent';
 import { triggerEvent } from '@/lib/realtime/server';
+import { CASE_DOCUMENT_MAX_SIZE_BYTES, CASE_DOCUMENT_MAX_SIZE_MB } from '@/lib/files/uploadLimits';
 
 export async function POST(
   request: NextRequest,
@@ -25,8 +26,8 @@ export async function POST(
     if (!paymentId || !(file instanceof File) || file.size === 0) {
       return NextResponse.json({ success: false, error: 'Selecciona el pago y su comprobante' }, { status: 400 });
     }
-    if (file.size > 15 * 1024 * 1024) {
-      return NextResponse.json({ success: false, error: 'El comprobante supera 15 MB' }, { status: 400 });
+    if (file.size > CASE_DOCUMENT_MAX_SIZE_BYTES) {
+      return NextResponse.json({ success: false, error: `El comprobante supera ${CASE_DOCUMENT_MAX_SIZE_MB} MB` }, { status: 400 });
     }
     const allowedReceiptTypes = ['application/pdf', 'image/jpeg', 'image/png'];
     if (!allowedReceiptTypes.includes(file.type) && !/\.(pdf|jpe?g|png)$/i.test(file.name)) {

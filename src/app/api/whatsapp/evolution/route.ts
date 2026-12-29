@@ -3,6 +3,7 @@ import { whatsappLead, whatsappMessage } from '@/lib/db';
 import { uploadFile } from '@/lib/sanity/assets';
 import { triggerEvent } from '@/lib/realtime/server';
 import { brandForInstance, forwardUrlForBrand, type WhatsappBrand } from '@/lib/whatsapp';
+import { CASE_DOCUMENT_MAX_SIZE_BYTES } from '@/lib/files/uploadLimits';
 
 /**
  * Receptor directo de los avisos de Evolution API (un número de WhatsApp por marca).
@@ -10,8 +11,6 @@ import { brandForInstance, forwardUrlForBrand, type WhatsappBrand } from '@/lib/
  * perfil de WhatsApp), mensajes, respuestas del bot, mensajes escritos desde el celular y adjuntos.
  * Si la línea tiene un bot propio en n8n, reenvía el aviso intacto (salvo que un asesor haya pausado el bot).
  */
-
-const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 
 type Json = Record<string, unknown>;
 const obj = (v: unknown): Json | undefined => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : undefined);
@@ -74,7 +73,7 @@ async function fetchMediaBase64(instance: string, id: string, inline?: string): 
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey },
       body: JSON.stringify({ message: { key: { id } }, convertToMp4: false }),
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(120_000),
     });
     if (!res.ok) return null;
     const d = await res.json();
@@ -123,7 +122,7 @@ async function processMessage(instance: string, brand: WhatsappBrand, data: Json
     if (got) {
       try {
         const buffer = Buffer.from(got.base64, 'base64');
-        if (buffer.length > 0 && buffer.length <= MAX_MEDIA_BYTES) {
+        if (buffer.length > 0 && buffer.length <= CASE_DOCUMENT_MAX_SIZE_BYTES) {
           fileName = got.fileName || fileName;
           mediaType = got.mime || mediaType;
           const asset = await uploadFile(buffer, fileName, mediaType);

@@ -5,6 +5,7 @@ import { canAccessFinances } from '@/lib/auth/permissions';
 import { uploadFile } from '@/lib/sanity/assets';
 import { notifyUsers } from '@/lib/notify';
 import { triggerEvent } from '@/lib/realtime/server';
+import { CASE_DOCUMENT_MAX_SIZE_BYTES, CASE_DOCUMENT_MAX_SIZE_MB } from '@/lib/files/uploadLimits';
 
 export async function POST(
   request: NextRequest,
@@ -27,8 +28,8 @@ export async function POST(
     if (!(file instanceof File) || file.size === 0) {
       return NextResponse.json({ success: false, error: 'Selecciona el comprobante' }, { status: 400 });
     }
-    if (file.size > 15 * 1024 * 1024) {
-      return NextResponse.json({ success: false, error: 'El comprobante supera 15 MB' }, { status: 400 });
+    if (file.size > CASE_DOCUMENT_MAX_SIZE_BYTES) {
+      return NextResponse.json({ success: false, error: `El comprobante supera ${CASE_DOCUMENT_MAX_SIZE_MB} MB` }, { status: 400 });
     }
     if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)
       && !/\.(pdf|jpe?g|png)$/i.test(file.name)) {

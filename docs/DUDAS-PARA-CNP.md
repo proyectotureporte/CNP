@@ -12,7 +12,7 @@ Lista para trasladar al cliente. Cada punto indica **qué hicimos mientras tanto
 6. **Criterios de calificación del perito:** calidad, plazos, claridad y comunicación. ¿Qué peso tiene cada uno? El Matching hoy pondera disciplina 40 %, perfil 20 %, disponibilidad 20 % y calificación de Gerencia 20 %. ¿Están de acuerdo?
 7. **Servicios CNP.** Tarifas del prototipo: Express $180.000 y Especializada $320.000. ¿Son las definitivas? ¿Plazo de respuesta (SLA) y quién atiende cada solicitud?
 8. **Disponibilidad del perito.** Máximo de 3 casos activos por defecto y horario de 5 días × 9 franjas. ¿Correcto o varía por perito?
-9. **Comprobantes de pago:** PDF/JPG/PNG hasta 15 MB. ¿Suficiente? Hoy el cliente lo carga y Gerencia/Administrativo lo valida.
+9. **Comprobantes de pago:** PDF/JPG/PNG hasta 50 MB. ¿Suficiente? Hoy el cliente lo carga y Gerencia/Administrativo lo valida.
 
 ## Roles y accesos
 
