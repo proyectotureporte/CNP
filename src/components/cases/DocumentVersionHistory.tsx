@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useDocumentosEnVivo } from "@/hooks/usePusher";
 import { Download, Eye, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CaseDocument } from "@/lib/types";
@@ -23,6 +24,9 @@ export default function DocumentVersionHistory({ document, onPreview }: Document
       .then((data) => setVersions(data.success ? data.data : []))
       .catch(() => setVersions([]));
   }, [open, versions, document._id]);
+
+  // `null` hace que el efecto vuelva a pedir las versiones si están a la vista.
+  useDocumentosEnVivo(() => setVersions(null));
 
   if (!document.supersedesDocumentId) return null;
 

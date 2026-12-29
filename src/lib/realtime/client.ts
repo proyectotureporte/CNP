@@ -3,6 +3,9 @@
 // Cliente WebSocket nativo con reconexión automática (reemplaza pusher-js).
 // Mantiene una sola conexión a /ws compartida por todas las suscripciones.
 
+/** Evento local: la conexión se recuperó tras una caída y pudo perderse algún aviso; toda suscripción vuelve a cargar. */
+export const RECONECTADO = 'reconectado';
+
 type EventHandler = (eventName: string, data: Record<string, unknown>) => void;
 
 interface Subscription {
@@ -16,6 +19,7 @@ class RealtimeClient {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectDelay = 1000;
   private closedByUs = false;
+  private huboConexion = false;
 
   /** Suscribe a una lista de eventos. Devuelve la función de baja. */
   subscribe(events: string[], handler: EventHandler): () => void {
@@ -54,10 +58,14 @@ class RealtimeClient {
     this.ws = ws;
 
     ws.onopen = () => {
+      if (this.ws !== ws) return;
       this.reconnectDelay = 1000;
+      if (this.huboConexion) for (const sub of this.subs) sub.handler(RECONECTADO, {});
+      this.huboConexion = true;
     };
 
     ws.onmessage = (ev: MessageEvent) => {
+      if (this.ws !== ws) return;
       let msg: { channel?: string; event?: string; data?: Record<string, unknown> };
       try {
         msg = JSON.parse(ev.data as string);
@@ -71,6 +79,8 @@ class RealtimeClient {
     };
 
     ws.onclose = () => {
+      // El cierre tardío de una conexión anterior (cambio de pantalla) no debe tocar la vigente ni abrir otra.
+      if (this.ws !== ws) return;
       this.ws = null;
       if (!this.closedByUs && this.subs.size > 0) this.scheduleReconnect();
     };
@@ -96,6 +106,7 @@ class RealtimeClient {
 
   private disconnect(): void {
     this.closedByUs = true;
+    this.huboConexion = false;
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;

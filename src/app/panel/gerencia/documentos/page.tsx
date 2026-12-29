@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useDocumentosEnVivo } from '@/hooks/usePusher';
 import { PageHeader, PdfBadge, Pill, fileSize, labelStyle, primaryBtn, smallBtn } from '@/components/panel/kit';
 import { longDate } from '@/components/panel/abogado';
 
@@ -35,6 +36,7 @@ export default function DocumentosCnpPage() {
     setDocs(json.data); setHistory(json.history ?? []);
   }, []);
   useEffect(() => { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); }, [load]);
+  useDocumentosEnVivo(() => void load());
 
   async function upload(file: File) {
     setBusy(target.current); setError(''); setReplaced('');

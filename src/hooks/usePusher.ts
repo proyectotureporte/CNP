@@ -28,3 +28,19 @@ export function usePusher(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 }
+
+/**
+ * Mantiene al día una pantalla con documentos: la vuelve a cargar cuando alguien (otra persona, Peritus o un proceso) sube,
+ * reemplaza, edita o elimina uno. Con `caseId` solo atiende los cambios de ese caso.
+ */
+export function useDocumentosEnVivo(recargar: () => void, caseId?: string | null) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recargarRef = useRef(recargar);
+  useEffect(() => { recargarRef.current = recargar; }, [recargar]);
+  usePusher(['documentos'], (_evento, data) => {
+    if (caseId && data.caseId && data.caseId !== caseId) return;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => recargarRef.current(), 250);
+  });
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+}

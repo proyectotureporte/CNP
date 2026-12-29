@@ -12,6 +12,8 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const next = require('next');
 const { WebSocketServer } = require('ws');
+const { Client } = require('pg');
+const { escucharCambios } = require('./realtime-documentos');
 
 // ── Cargar .env.local si las vars no vienen del entorno (PM2/systemd) ──
 if (fs.existsSync('.env.local')) {
@@ -97,6 +99,61 @@ function verifyJwt(token) {
   }
 }
 
+/** El mismo cambio, con el nombre de evento que ya escuchan las pantallas existentes. */
+function eventosHabituales(c) {
+  switch (c.t) {
+    case 'case_document':
+    case 'document_request':
+    case 'case_investigation':
+      return [[c.op === 'DELETE' ? 'document:deleted' : 'document:created', { id: c.id, caseId: c.caso }]];
+    case 'cases':
+      return [['case:updated', { id: c.id }]];
+    case 'deliverable':
+    case 'deliverable_attachment':
+      return [[c.op === 'UPDATE' ? 'deliverable:reviewed' : 'deliverable:created', { caseId: c.caso }]];
+    case 'work_plan_activity':
+      return [[c.op === 'DELETE' ? 'activity:deleted' : 'activity:updated', { id: c.id, caseId: c.caso }]];
+    case 'quote':
+      return [['quote:updated', { id: c.id, caseId: c.caso }]];
+    case 'payment':
+      return [['payment:updated', { id: c.id, caseId: c.caso }]];
+    case 'commission':
+      return [['commission:updated', { id: c.id }]];
+    case 'expert':
+      return [['expert:updated', { id: c.id }]];
+    case 'expert_certification_file':
+      return [['expert:updated', { id: c.experto }]];
+    case 'registro_peritus':
+      return [['client:updated', { id: c.cliente }]];
+    case 'whatsapp_lead_document':
+      return [['whatsapp:lead', { id: c.lead }]];
+    default:
+      return [];
+  }
+}
+
+/** Caso al que da acceso la cookie del enlace de carga, si sigue vigente (misma regla que documentUploadLink.getValidLink). */
+async function casoDelEnlace(credencial) {
+  const punto = (credencial || '').indexOf('.');
+  const id = (credencial || '').slice(0, punto);
+  const secreto = (credencial || '').slice(punto + 1);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[A-Za-z0-9_-]{40,60}$/.test(secreto)) return null;
+  const db = new Client({ connectionString: process.env.DATABASE_URL });
+  try {
+    await db.connect();
+    const r = await db.query(
+      `SELECT l.case_id FROM client_document_upload_link l JOIN cases c ON c.id = l.case_id AND c.client_id = l.client_id
+        WHERE l.id = $1 AND l.token_hash = $2 AND l.revoked_at IS NULL AND l.expires_at > now()`,
+      [id, crypto.createHash('sha256').update(secreto, 'utf8').digest('hex')],
+    );
+    return r.rows[0]?.case_id ?? null;
+  } catch {
+    return null;
+  } finally {
+    await db.end().catch(() => {});
+  }
+}
+
 app.prepare().then(() => {
   // getUpgradeHandler() requiere que prepare() ya haya corrido.
   const upgradeHandler = app.getUpgradeHandler();
@@ -119,15 +176,39 @@ app.prepare().then(() => {
   if (!globalThis.__cnpRealtimeHub) globalThis.__cnpRealtimeHub = { clients: new Set() };
   const hub = globalThis.__cnpRealtimeHub;
 
+  // Clientes que suben documentos con un enlace (sin usuario): solo reciben los avisos de su caso.
+  const enlaces = new Set();
+
+  // Documentos en tiempo real: la base avisa de cada cambio, lo haga CNP, Peritus u otro proceso.
+  const enviar = (ws, event, data) => {
+    try {
+      if (ws.readyState === 1) ws.send(JSON.stringify({ channel: 'crm', event, data: { ...data, _ts: Date.now() } }));
+    } catch {}
+  };
+  escucharCambios({
+    connectionString: process.env.DATABASE_URL,
+    canal: 'cnp_documentos',
+    alCambiar: (c) => {
+      const data = { tabla: c.t, id: c.id, caseId: c.caso, expertId: c.experto, clientId: c.cliente };
+      for (const ws of hub.clients) {
+        enviar(ws, 'documentos', data);
+        for (const [event, extra] of eventosHabituales(c)) enviar(ws, event, extra);
+      }
+      if (c.caso) for (const ws of enlaces) if (ws.casoId === c.caso) enviar(ws, 'documentos', { tabla: c.t, caseId: c.caso });
+    },
+  });
+
   const wss = new WebSocketServer({ noServer: true });
 
   wss.on('connection', (ws, payload) => {
     ws.isAlive = true;
     ws.userRole = payload && payload.role;
-    hub.clients.add(ws);
+    const grupo = payload && payload.casoId ? enlaces : hub.clients;
+    if (payload && payload.casoId) ws.casoId = payload.casoId;
+    grupo.add(ws);
     ws.on('pong', () => { ws.isAlive = true; });
-    ws.on('close', () => hub.clients.delete(ws));
-    ws.on('error', () => hub.clients.delete(ws));
+    ws.on('close', () => grupo.delete(ws));
+    ws.on('error', () => grupo.delete(ws));
     try {
       ws.send(JSON.stringify({ channel: 'system', event: 'connected', data: {} }));
     } catch {}
@@ -142,8 +223,17 @@ app.prepare().then(() => {
       const payload = token ? verifyJwt(token) : null;
 
       if (!payload) {
-        socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
-        socket.destroy();
+        const rechazar = () => {
+          socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+          socket.destroy();
+        };
+        const credencial = getCookie(cookieHeader, 'cnp-document-upload');
+        if (!credencial) return rechazar();
+        socket.on('error', () => {});
+        casoDelEnlace(credencial).then((casoId) => {
+          if (!casoId || socket.destroyed) return rechazar();
+          wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, { casoId }));
+        });
         return;
       }
 
@@ -159,10 +249,11 @@ app.prepare().then(() => {
 
   // Heartbeat: descarta conexiones muertas (proxies/idle).
   const heartbeat = setInterval(() => {
-    for (const ws of hub.clients) {
+    for (const ws of [...hub.clients, ...enlaces]) {
       if (ws.isAlive === false) {
         try { ws.terminate(); } catch {}
         hub.clients.delete(ws);
+        enlaces.delete(ws);
         continue;
       }
       ws.isAlive = false;

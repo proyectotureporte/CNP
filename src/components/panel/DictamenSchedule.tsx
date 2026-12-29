@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDocumentosEnVivo } from '@/hooks/usePusher';
 import { fileDate } from './kit';
 
 // Cronograma del dictamen. Presentación idéntica al prototipo «CRM CNP | PERITUS» (DictamenPlanner);
@@ -87,6 +88,7 @@ export function useCaseSchedule(caseId: string) {
     setError(''); setData(json.data);
   }, [caseId]);
   useEffect(() => { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); }, [load]);
+  useDocumentosEnVivo(() => void load(), caseId);
   return { data, error, reload: load };
 }
 

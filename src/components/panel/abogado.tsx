@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useDocumentosEnVivo } from '@/hooks/usePusher';
 import { PdfBadge, SectionLabel, labelStyle, primaryBtn, smallBtn } from './kit';
 
 // Piezas del Panel Abogado del prototipo «CRM CNP | PERITUS» (ProposalNotification / DictamenNotifications), con datos reales.
@@ -34,6 +35,7 @@ export function useAbogado() {
     if (b.ok && jb.success) setDocs(jb.data);
   }, []);
   useEffect(() => { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); }, [load]);
+  useDocumentosEnVivo(() => void load());
 
   async function approve(c: PanelCase) {
     if (!c.quote) return false;

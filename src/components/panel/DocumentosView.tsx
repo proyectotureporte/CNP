@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useDocumentosEnVivo } from '@/hooks/usePusher';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, DocStatusBadge, EmptyState, PageHeader, TD, THead, TRow, fileDate, fileSize, type DocStatus } from './kit';
 
@@ -37,6 +38,9 @@ export default function DocumentosView() {
     void fetch('/api/panel/documentos').then(r => r.json()).then(j => { if (alive) setDocs(j.success ? j.data : []); }).catch(() => { if (alive) setDocs([]); });
     return () => { alive = false; };
   }, []);
+  useDocumentosEnVivo(() => {
+    void fetch('/api/panel/documentos').then(r => r.json()).then(j => { if (j.success) setDocs(j.data); }).catch(() => {});
+  });
 
   if (!user || docs === null) return <p style={{ color: '#9BAAB8' }}>Cargando…</p>;
 

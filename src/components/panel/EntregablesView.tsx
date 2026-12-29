@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useDocumentosEnVivo } from '@/hooks/usePusher';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, EmptyState, PageHeader, Pill, fileDate } from './kit';
 
@@ -16,6 +17,9 @@ export default function EntregablesView() {
     void fetch('/api/panel/entregables').then(r => r.json()).then(j => { if (alive) setItems(j.success ? j.data : []); }).catch(() => { if (alive) setItems([]); });
     return () => { alive = false; };
   }, []);
+  useDocumentosEnVivo(() => {
+    void fetch('/api/panel/entregables').then(r => r.json()).then(j => { if (j.success) setItems(j.data); }).catch(() => {});
+  });
   if (!user || items === null) return <p style={{ color: '#9BAAB8' }}>Cargando…</p>;
   return (
     <>

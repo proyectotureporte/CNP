@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useDocumentosEnVivo } from "@/hooks/usePusher";
 import { Eye, EyeOff, FileText, Pencil, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -141,6 +142,7 @@ export default function CaseTimelineTab({ caseId, events, onReload, canAddNote, 
   }, [caseId, canAddNote, canEdit]);
 
   useEffect(() => { loadDocuments(); }, [loadDocuments]);
+  useDocumentosEnVivo(() => void loadDocuments(), caseId);
 
   const loadAudit = useCallback(async () => {
     setAuditLoading(true);

@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import { useDocumentosEnVivo } from "@/hooks/usePusher";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -91,6 +92,13 @@ export default function ExpertDetailPage({
     }
     loadExpert();
   }, [id]);
+
+  useDocumentosEnVivo(() => {
+    void fetch(`/api/experts/${id}`)
+      .then((res) => res.json())
+      .then((json) => { if (json.success) setExpert(json.data); })
+      .catch(() => {});
+  });
 
   async function handleTransition(status: ExpertValidationStatus, notes?: string) {
     setActionLoading(true);

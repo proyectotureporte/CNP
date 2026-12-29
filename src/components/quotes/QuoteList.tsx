@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useDocumentosEnVivo } from "@/hooks/usePusher";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -117,6 +118,7 @@ export default function QuoteList({ caseId, userRole }: QuoteListProps) {
   useEffect(() => {
     loadQuotes();
   }, [loadQuotes]);
+  useDocumentosEnVivo(() => void loadQuotes(), caseId);
 
   async function handleApprove() {
     if (!approveDialogQuote) return;

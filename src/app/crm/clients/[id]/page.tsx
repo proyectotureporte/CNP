@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useDocumentosEnVivo } from "@/hooks/usePusher";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle, XCircle, Loader2, FileText, Download,
@@ -172,6 +173,14 @@ export default function CrmClientDetailPage({
 
     loadData();
   }, [id, router]);
+
+  // Hoja de vida y registro del perito: se actualizan solos, sin tocar lo que se esté editando.
+  useDocumentosEnVivo(() => {
+    void fetch(`/api/clients/${id}`)
+      .then((res) => res.json())
+      .then((json) => { if (json.success) setClient(json.data); })
+      .catch(() => {});
+  });
 
   async function handleValidate(action: "aprobado" | "denegado", notes?: string) {
     setActionLoading(true);

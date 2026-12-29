@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useDocumentosEnVivo } from "@/hooks/usePusher";
 import { FileQuestion, FileText, Download, Eye, EyeOff, Trash2, Filter, ListChecks, Plus, Send, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -86,8 +87,8 @@ export default function DocumentList({ caseId, userRole = "admin", allRoles = fa
   const isExpert = userRole === "perito";
   const canViewDocumentRequests = isExpert || canManageChecklist;
 
-  const fetchDocuments = useCallback(async () => {
-    setLoading(true);
+  const fetchDocuments = useCallback(async (silencioso = false) => {
+    if (!silencioso) setLoading(true);
     try {
       const params = new URLSearchParams();
       if (categoryFilter) params.set("category", categoryFilter);
@@ -112,6 +113,7 @@ export default function DocumentList({ caseId, userRole = "admin", allRoles = fa
   useEffect(() => {
     fetchDocuments();
   }, [fetchDocuments]);
+  useDocumentosEnVivo(() => void fetchDocuments(true), caseId);
 
   async function handleToggleVisibility(docId: string, current: boolean) {
     try {
@@ -434,7 +436,7 @@ export default function DocumentList({ caseId, userRole = "admin", allRoles = fa
                     </Button>
                   )}
                   {canManageChecklist && !doc._id.startsWith("payment-receipt-") && (
-                    <DocumentReviewControls document={doc} onChanged={fetchDocuments} />
+                    <DocumentReviewControls document={doc} onChanged={() => void fetchDocuments()} />
                   )}
                   {canManageChecklist && !doc._id.startsWith("payment-receipt-") && (
                     <Button

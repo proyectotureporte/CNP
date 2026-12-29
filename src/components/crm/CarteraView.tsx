@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useDocumentosEnVivo } from "@/hooks/usePusher";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,8 +46,8 @@ export default function CarteraView() {
   const [data, setData] = useState<CarteraData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (silencioso = false) => {
+    if (!silencioso) setLoading(true);
     try {
       const res = await fetch(`/api/cartera?month=${month}&year=${year}`);
       const json = await res.json();
@@ -63,6 +64,7 @@ export default function CarteraView() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+  useDocumentosEnVivo(() => void loadData(true));
 
   function handlePrevMonth() {
     if (month === 1) {

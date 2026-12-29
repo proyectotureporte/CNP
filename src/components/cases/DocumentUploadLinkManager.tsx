@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useDocumentosEnVivo } from "@/hooks/usePusher";
 import { Ban, Check, Copy, Link2, Mail, RefreshCw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,6 +31,7 @@ export default function DocumentUploadLinkManager({ caseId }: { caseId: string }
   }, [caseId]);
 
   useEffect(() => { loadStatus(); }, [loadStatus]);
+  useDocumentosEnVivo(() => void loadStatus(), caseId);
 
   async function generateLink(notifyClient = false) {
     const confirmText = notifyClient

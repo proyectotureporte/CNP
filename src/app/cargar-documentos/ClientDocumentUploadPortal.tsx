@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useDocumentosEnVivo } from "@/hooks/usePusher";
 import { CheckCircle2, FileCheck2, FileUp, LockKeyhole, ShieldCheck } from "lucide-react";
 import type { PublicDocumentUploadContext } from "@/lib/types";
 import { DOCUMENT_CATEGORY_LABELS } from "@/lib/types";
@@ -38,6 +39,14 @@ export default function ClientDocumentUploadPortal() {
   }, []);
 
   useEffect(() => { loadContext(); }, [loadContext]);
+
+  // Lo que el equipo revise, pida o elimine aparece solo; no toca los archivos ya elegidos.
+  useDocumentosEnVivo(() => {
+    void fetch("/api/public/document-upload", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => { if (json.success) setContext(json.data); })
+      .catch(() => {});
+  });
 
   const selectedRequest = useMemo(
     () => context?.pendingDocuments.find((item) => item._id === documentId),
