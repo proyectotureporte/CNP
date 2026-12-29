@@ -13,11 +13,6 @@ const nextConfig: NextConfig = {
     // hasta 50 MB por archivo (+ margen del multipart).
     proxyClientMaxBodySize: "55mb",
   },
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "cdn.sanity.io" },
-    ],
-  },
 };
 
 export default nextConfig;

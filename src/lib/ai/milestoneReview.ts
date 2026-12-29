@@ -1,5 +1,6 @@
 import { query, queryOne, newId } from '@/lib/db/pool';
 import { getOfficePreviewPdf, isOfficeDocument } from '@/lib/files/officePreview';
+import { leerArchivo } from '@/lib/archivos/almacen';
 
 /**
  * Auditoría y contradictamen con IA (Claude) integrados en la plataforma. La clave se configura
@@ -8,7 +9,6 @@ import { getOfficePreviewPdf, isOfficeDocument } from '@/lib/files/officePreview
  */
 const DEFAULT_MODEL = 'claude-sonnet-5-5';
 const MAX_DOC_BYTES = 30 * 1024 * 1024;
-const ALLOWED_ASSET_HOSTS = new Set(['cdn.sanity.io']);
 
 export type ReviewKind = 'audit' | 'counter';
 interface Finding { severity: 'alta' | 'media' | 'baja'; section: string; issue: string; recommendation: string }
@@ -28,20 +28,12 @@ const PROMPTS: Record<ReviewKind, (ctx: { stage: string; percent: number; caseTi
     `Realiza el CONTRADICTAMEN del dictamen final del caso «${caseTitle}»: actúa como el perito de la contraparte. Identifica los puntos más atacables (supuestos, metodología, fuentes, cálculos, conclusiones excesivas), las objeciones que se plantearían en audiencia y qué ajustes concretos debe hacer el perito para blindar el dictamen. Si las objeciones relevantes ya están cubiertas, el veredicto es "ok".`,
 };
 
-async function download(fileUrl: string): Promise<Buffer> {
-  const res = await fetch(fileUrl);
-  if (!res.ok) throw new Error('No se pudo leer el archivo de la entrega');
-  return Buffer.from(await res.arrayBuffer());
-}
-
 async function loadDocument(fileUrl: string, fileName: string, mimeType: string, key: string): Promise<{ data: Buffer; mime: string }> {
-  const url = new URL(fileUrl);
-  if (url.protocol !== 'https:' || !ALLOWED_ASSET_HOSTS.has(url.hostname)) throw new Error('Origen de archivo no permitido');
   if (isOfficeDocument(fileName, mimeType)) {
-    const pdf = await getOfficePreviewPdf({ cacheKey: key, fileName, fetchSource: () => download(fileUrl) });
+    const pdf = await getOfficePreviewPdf({ cacheKey: key, fileName, fetchSource: () => leerArchivo(fileUrl) });
     return { data: pdf, mime: 'application/pdf' };
   }
-  return { data: await download(fileUrl), mime: mimeType || 'application/pdf' };
+  return { data: await leerArchivo(fileUrl), mime: mimeType || 'application/pdf' };
 }
 
 function parseOutput(text: string): ReviewOutput {

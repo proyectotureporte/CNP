@@ -39,7 +39,7 @@ const app = next({ dev });
 const handle = app.getRequestHandler();
 
 // Headers de seguridad (aplicados aquí porque next.config `headers()` no corre
-// con servidor custom). CSP ajustada: CDN Sanity (img), Google Maps (frame),
+// con servidor custom). CSP ajustada: Google Maps (frame),
 // WebSocket mismo origen (connect), GTM/GA4 (script/img/connect/frame — si se
 // agregan tags de otros proveedores al contenedor GTM, hay que permitir aquí
 // sus dominios). next/font se auto-hostea.
@@ -47,9 +47,9 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://*.googletagmanager.com https://restaurar.co",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://cdn.sanity.io https://*.googletagmanager.com https://*.google-analytics.com",
+  "img-src 'self' data: blob: https://restaurar.co https://*.googletagmanager.com https://*.google-analytics.com",
   "font-src 'self' data:",
-  "connect-src 'self' ws: wss: https://cdn.sanity.io https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://api.restaurar.co",
+  "connect-src 'self' ws: wss: https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://api.restaurar.co",
   "frame-src 'self' https://maps.google.com https://www.google.com https://*.googletagmanager.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",

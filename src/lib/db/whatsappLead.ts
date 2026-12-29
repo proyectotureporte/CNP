@@ -1,5 +1,6 @@
 import { query, queryOne, buildInsert, buildUpdate, newId, pruneUndefined, nestedObj } from './pool';
 import type { WhatsappLead, LeadStatus } from '@/lib/types';
+import { enlaceFirmado } from '@/lib/archivos/almacen';
 
 const convertedClientObj = nestedObj('cc', { _id: 'cc.id', name: 'cc.name', email: 'cc.email' });
 const advisorObj = nestedObj('adv', { _id: 'adv.id', displayName: 'adv.display_name' });
@@ -47,9 +48,15 @@ export function stageStatuses(stage: LeadStage): LeadStatus[] {
   return STAGE_STATUSES[stage];
 }
 
+/** Los adjuntos salen con enlace firmado: es el que abre el navegador. */
+function conEnlaces<T extends WhatsappLead | null>(lead: T): T {
+  if (!lead?.documents?.length) return lead;
+  return { ...lead, documents: lead.documents.map((d) => (d.fileUrl ? { ...d, fileUrl: enlaceFirmado(d.fileUrl) } : d)) };
+}
+
 export async function listWhatsappLeads(brand = '', status = '', search = '', stage: LeadStage | '' = ''): Promise<WhatsappLead[]> {
   const statuses = stage ? STAGE_STATUSES[stage] : null;
-  return query<WhatsappLead>(
+  const leads = await query<WhatsappLead>(
     `SELECT ${BASE}, ${documentsAgg}, ${lastMessageObj}
      ${JOINS}
      WHERE ($1 = '' OR l.brand = $1::brand)
@@ -60,15 +67,16 @@ export async function listWhatsappLeads(brand = '', status = '', search = '', st
      ORDER BY l.last_message_at DESC NULLS LAST`,
     [brand, status, search, statuses],
   );
+  return leads.map(conEnlaces);
 }
 
 export async function getWhatsappLeadById(id: string): Promise<WhatsappLead | null> {
-  return queryOne<WhatsappLead>(
+  return conEnlaces(await queryOne<WhatsappLead>(
     `SELECT ${BASE}, ${documentsAgg}
      ${JOINS}
      WHERE l.id = $1`,
     [id],
-  );
+  ));
 }
 
 /** Lead activo (no descartado) más reciente para un teléfono (y línea, si se conoce). */

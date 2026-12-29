@@ -1,4 +1,5 @@
 import { query, queryOne, buildInsert, buildUpdate, newId, pruneUndefined } from './pool';
+import { enlaceFirmado } from '@/lib/archivos/almacen';
 import type { CrmClient } from '@/lib/types';
 
 const BASE = `
@@ -78,7 +79,7 @@ export async function listClientsForFinanciero(
 }
 
 export async function getClientById(id: string): Promise<CrmClient | null> {
-  return queryOne<CrmClient>(
+  const cliente = await queryOne<CrmClient>(
     `SELECT ${BASE},
        CASE WHEN rp.id IS NULL THEN NULL ELSE json_build_object(
          '_id', rp.id,
@@ -105,6 +106,9 @@ export async function getClientById(id: string): Promise<CrmClient | null> {
      WHERE c.id = $1`,
     [id],
   );
+  const registro = cliente?.peritusRegistro;
+  if (registro?.hojaDeVidaUrl) registro.hojaDeVidaUrl = enlaceFirmado(registro.hojaDeVidaUrl);
+  return cliente;
 }
 
 export async function countClients(): Promise<number> {

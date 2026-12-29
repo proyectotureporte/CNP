@@ -1,14 +1,16 @@
 import { query, buildInsert, newId } from './pool';
 import type { WhatsappMessage } from '@/lib/types';
+import { enlaceFirmado } from '@/lib/archivos/almacen';
 
 export async function listWhatsappMessages(leadId: string): Promise<WhatsappMessage[]> {
-  return query<WhatsappMessage>(
+  const mensajes = await query<WhatsappMessage>(
     `SELECT id AS "_id", created_at AS "_createdAt", direction, content, sender,
        agent_name AS "agentName", ts AS "timestamp",
        media_url AS "mediaUrl", media_type AS "mediaType", file_name AS "fileName"
      FROM whatsapp_message WHERE lead_id = $1 ORDER BY ts ASC`,
     [leadId],
   );
+  return mensajes.map((m) => (m.mediaUrl ? { ...m, mediaUrl: enlaceFirmado(m.mediaUrl) } : m));
 }
 
 export interface WhatsappMessageInput {

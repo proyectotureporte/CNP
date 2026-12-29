@@ -1,37 +1,35 @@
-import { writeClient } from './client';
+import { borrarArchivo, guardarArchivo } from '@/lib/archivos/almacen';
+import { enlaceArchivo } from '@/lib/archivos/referencia';
 
 export interface UploadedAsset {
   assetId: string;
+  /** Enlace estable, sin firma: es el que se guarda en PostgreSQL. Al mostrarlo se firma con `enlaceFirmado`. */
   url: string;
   originalFilename: string | null;
   size: number | null;
   mimeType: string | null;
 }
 
-/**
- * Sube un archivo al CDN de Sanity (los archivos siguen en Sanity tras la
- * migración a PostgreSQL). Devuelve los metadatos que se guardan en PG:
- * assetId, url, originalFilename, size, mimeType.
- */
+/** Guarda un archivo en el almacén del servidor (antes Sanity) y devuelve los metadatos que se guardan en PostgreSQL. */
 export async function uploadFile(
   buffer: Buffer,
   filename: string,
   contentType = 'application/octet-stream',
 ): Promise<UploadedAsset> {
-  const asset = await writeClient.assets.upload('file', buffer, { filename, contentType });
+  const asset = await guardarArchivo('file', buffer, { filename, contentType });
   return {
     assetId: asset._id,
-    url: asset.url,
-    originalFilename: asset.originalFilename ?? filename,
-    size: asset.size ?? null,
-    mimeType: asset.mimeType ?? contentType,
+    url: enlaceArchivo(asset._id) as string,
+    originalFilename: filename,
+    size: asset.size,
+    mimeType: asset.mimeType,
   };
 }
 
-/** Borra un asset de Sanity por su id. No bloqueante. */
+/** Borra un archivo por su id. No bloqueante. */
 export async function deleteAsset(assetId: string): Promise<void> {
   try {
-    await writeClient.delete(assetId);
+    await borrarArchivo(assetId);
   } catch {
     // no bloqueante
   }
